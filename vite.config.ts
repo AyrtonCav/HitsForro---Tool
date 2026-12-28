@@ -9,7 +9,14 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['brand/logo.png', 'apple-touch-icon.png'],
+      // as duas logos ficam em cache para o app funcionar offline
+      includeAssets: [
+        'brand/logo.png',
+        'brand/logo-card.png',
+        'apple-touch-icon.png',
+        'pwa-192.png',
+        'pwa-512.png',
+      ],
       manifest: {
         name: 'Hits Forró Studio',
         short_name: 'Hits Forró',

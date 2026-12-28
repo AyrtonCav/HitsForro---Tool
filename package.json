@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:visual": "playwright test",
-    "capture": "node tools/capture-reference.mjs"
+    "capture": "node tools/capture-reference.mjs",
+    "icons": "node tools/make-icons.mjs"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

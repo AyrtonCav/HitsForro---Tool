@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>engine harness (teste visual)</title>
+  </head>
+  <body>
+    <!--
+      Página só de teste. Expõe o motor para o Playwright chamar via
+      page.evaluate, sem depender de nenhum componente da UI.
+    -->
+    <script type="module">
+      import * as engine from '/src/engine/render.ts';
+
+      window.__engine = engine;
+      window.__loadImage = (src) =>
+        new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('falha ao carregar ' + src));
+          img.src = src;
+        });
+      window.__ready = true;
+    </script>
+  </body>
+</html>

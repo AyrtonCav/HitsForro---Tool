@@ -13,23 +13,6 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import pixelmatch from 'pixelmatch';
 
-declare global {
-  interface Window {
-    __ready?: boolean;
-    __engine?: {
-      renderCard: (cfg: unknown, scale: number, logo: HTMLImageElement | null) => Rendered;
-      renderSeal: (cfg: unknown, scale: number, logo: HTMLImageElement | null) => Rendered;
-    };
-    __loadImage?: (src: string) => Promise<HTMLImageElement>;
-  }
-}
-
-interface Rendered {
-  canvas: HTMLCanvasElement;
-  width: number;
-  height: number;
-}
-
 const ROOT = process.cwd();
 const GOLDEN_DIR = path.join(ROOT, 'tests', 'golden');
 const OUT_DIR = path.join(GOLDEN_DIR, 'out');
@@ -52,8 +35,7 @@ function decode(dataUrl: string): PNG {
   return PNG.sync.read(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
 }
 
-// O motor do selo entra num commit próprio; até lá só os casos de cartão rodam.
-const ACTIVE: Case['kind'][] = ['card'];
+const ACTIVE: Case['kind'][] = ['card', 'seal'];
 
 for (const c of cases.filter((x) => ACTIVE.includes(x.kind))) {
   test(`${c.id} · ${c.label}`, async ({ page }) => {

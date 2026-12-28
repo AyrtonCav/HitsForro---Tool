@@ -2,34 +2,85 @@
  * Único ponto de acesso ao IndexedDB. Nenhum componente importa `idb-keyval`.
  * Ver ARQUITETURA.md §7.
  *
+ * O banco é aberto aqui, com as quatro stores lógicas criadas no upgrade. É de
+ * propósito: `idb-keyval.createStore` abre o banco com versão 1 e declara uma
+ * store só — quatro lojas na mesma base nunca subiriam juntas.
+ *
  * Toda leitura passa por `migrate.ts` antes de virar objeto da aplicação.
  */
-import { clear, createStore, del, get, keys, set } from 'idb-keyval';
-import { migrateBrand, migratePreset, type BrandRecord, type PresetRecord } from './migrate';
-import type { AssetRecord } from './migrate';
+import { clear, del, get, keys, set, type UseStore } from 'idb-keyval';
+import {
+  migrateBrand,
+  migratePreset,
+  type AssetRecord,
+  type BrandRecord,
+  type PresetRecord,
+} from './migrate';
 
-const DB = 'hits-forro-studio';
+const DB_NAME = 'hits-forro-studio';
+const STORES = ['brand', 'presets', 'assets', 'session'] as const;
+type StoreName = (typeof STORES)[number];
 
-const brandStore = createStore(DB, 'brand');
-const presetStore = createStore(DB, 'presets');
-const assetStore = createStore(DB, 'assets');
-const sessionStore = createStore(DB, 'session');
+let opening: Promise<IDBDatabase> | null = null;
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      for (const name of STORES) {
+        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('não foi possível abrir o banco'));
+  });
+}
+
+async function store(name: StoreName): Promise<UseStore> {
+  if (!opening) opening = openDb();
+  const db = await opening;
+  return <T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => T | PromiseLike<T>) =>
+    new Promise<T>((resolve, reject) => {
+      const tx = db.transaction(name, mode);
+      let value!: T;
+      // addEventListener, não `tx.oncomplete`: o `promisifyRequest` do
+      // idb-keyval escreve em `transaction.oncomplete` e a escrita some.
+      tx.addEventListener('complete', () => resolve(value));
+      tx.addEventListener('error', () => reject(tx.error ?? new Error('transação falhou')));
+      tx.addEventListener('abort', () => reject(tx.error ?? new Error('transação abortada')));
+      Promise.resolve(fn(tx.objectStore(name))).then(
+        (result) => {
+          value = result;
+        },
+        (err) => {
+          reject(err);
+          try {
+            tx.abort();
+          } catch {
+            // transação já encerrada
+          }
+        },
+      );
+    });
+}
 
 const BRAND_KEY = 'current';
 
 // ─── marca ──────────────────────────────────────────────────────────────────
 export async function readBrand(): Promise<BrandRecord | null> {
-  return migrateBrand(await get(BRAND_KEY, brandStore));
+  return migrateBrand(await get(BRAND_KEY, await store('brand')));
 }
 
 export async function writeBrand(brand: BrandRecord): Promise<void> {
-  await set(BRAND_KEY, brand, brandStore);
+  await set(BRAND_KEY, brand, await store('brand'));
 }
 
 // ─── presets ────────────────────────────────────────────────────────────────
 export async function listPresets(): Promise<PresetRecord[]> {
-  const ids = (await keys(presetStore)) as string[];
-  const all = await Promise.all(ids.map((id) => get(id, presetStore)));
+  const s = await store('presets');
+  const ids = (await keys(s)) as string[];
+  const all = await Promise.all(ids.map((id) => get(id, s)));
   return all
     .map(migratePreset)
     .filter((p): p is PresetRecord => p !== null)
@@ -37,54 +88,50 @@ export async function listPresets(): Promise<PresetRecord[]> {
 }
 
 export async function readPreset(id: string): Promise<PresetRecord | null> {
-  return migratePreset(await get(id, presetStore));
+  return migratePreset(await get(id, await store('presets')));
 }
 
 export async function writePreset(preset: PresetRecord): Promise<void> {
-  await set(preset.id, preset, presetStore);
+  await set(preset.id, preset, await store('presets'));
 }
 
 export async function removePreset(id: string): Promise<void> {
-  await del(id, presetStore);
+  await del(id, await store('presets'));
 }
 
 // ─── assets (logos) ─────────────────────────────────────────────────────────
 export async function readAsset(id: string): Promise<AssetRecord | null> {
-  const a = (await get(id, assetStore)) as AssetRecord | undefined;
+  const a = (await get(id, await store('assets'))) as AssetRecord | undefined;
   if (!a || !(a.blob instanceof Blob)) return null;
   return a;
 }
 
 export async function writeAsset(asset: AssetRecord): Promise<void> {
-  await set(asset.id, asset, assetStore);
+  await set(asset.id, asset, await store('assets'));
 }
 
 export async function removeAsset(id: string): Promise<void> {
-  await del(id, assetStore);
+  await del(id, await store('assets'));
 }
 
 export async function listAssets(): Promise<AssetRecord[]> {
-  const ids = (await keys(assetStore)) as string[];
-  const all = await Promise.all(ids.map((id) => get(id, assetStore)));
+  const s = await store('assets');
+  const ids = (await keys(s)) as string[];
+  const all = await Promise.all(ids.map((id) => get(id, s)));
   return all.filter((a): a is AssetRecord => !!a && a.blob instanceof Blob);
 }
 
 // ─── sessão (último estado de cada estúdio) ─────────────────────────────────
 export async function readSession<T>(studio: 'card' | 'seal'): Promise<T | null> {
-  const s = (await get(studio, sessionStore)) as { config?: T } | undefined;
+  const s = (await get(studio, await store('session'))) as { config?: T } | undefined;
   return s && typeof s === 'object' && s.config ? s.config : null;
 }
 
 export async function writeSession(studio: 'card' | 'seal', config: unknown): Promise<void> {
-  await set(studio, { schemaVersion: 1, config }, sessionStore);
+  await set(studio, { schemaVersion: 1, config }, await store('session'));
 }
 
 // ─── manutenção ─────────────────────────────────────────────────────────────
 export async function wipeEverything(): Promise<void> {
-  await Promise.all([
-    clear(brandStore),
-    clear(presetStore),
-    clear(assetStore),
-    clear(sessionStore),
-  ]);
+  await Promise.all(STORES.map(async (name) => clear(await store(name))));
 }

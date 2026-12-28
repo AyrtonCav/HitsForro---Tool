@@ -1,8 +1,13 @@
 import { useMemo, useState } from 'react';
 import { measureCard, renderCard, toBlob, cardFileName, type Quality } from '../../engine/render';
+import { migrateCardConfig } from '../../storage/migrate';
+import { useStudioSession } from '../../storage/session';
 import { useBrand } from '../brand/BrandProvider';
 import { savePng } from '../export/savePng';
 import { PngResult, type ExportedPng } from '../export/PngResult';
+import { PresetsPanel } from '../presets/PresetsPanel';
+import { usePresets } from '../presets/usePresets';
+import { Panel } from '../../ui/Panel';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { toast } from '../../ui/Toast';
 import { CardForm } from './CardForm';
@@ -21,9 +26,19 @@ const QUALITIES = [
 ];
 
 export function CardStudio() {
-  const { config, quality, patch, setVersion, restoreDefaults, setQuality } = useCardConfig();
+  const { config, quality, patch, setVersion, restoreDefaults, setQuality, applyConfig } =
+    useCardConfig();
   const { brand, imageFor } = useBrand();
   const [result, setResult] = useState<ExportedPng | null>(null);
+
+  useStudioSession({
+    studio: 'card',
+    config,
+    apply: applyConfig,
+    migrate: migrateCardConfig,
+  });
+
+  const presets = usePresets({ kind: 'card', config, applyConfig });
 
   // marca global: nome e @ são os mesmos nos dois estúdios
   const cfg = useMemo(
@@ -69,6 +84,15 @@ export function CardStudio() {
 
       <main className="px-3 pt-3">
         <CardForm cfg={cfg} patch={patch} restoreDefaults={restoreDefaults} />
+        <Panel title="Presets">
+          <PresetsPanel
+            presets={presets.presets}
+            dirty={presets.dirty}
+            onSave={presets.save}
+            onApply={presets.apply}
+            onRemove={presets.remove}
+          />
+        </Panel>
         <PngResult result={result} />
       </main>
 

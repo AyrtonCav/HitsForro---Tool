@@ -1,6 +1,7 @@
 import { BrandProvider } from '../features/brand/BrandProvider';
 import { CardStudio } from '../features/card/CardStudio';
 import { SealStudio } from '../features/seal/SealStudio';
+import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Toaster } from '../ui/Toast';
 import { ROUTES, useRoute, type RouteId } from './routes';
@@ -26,6 +27,7 @@ export function App() {
         )}
         {route === 'cartao' && <CardStudio />}
         {route === 'selo' && <SealStudio />}
+        {route === 'ajustes' && <SettingsScreen />}
       </div>
       <Toaster />
     </BrandProvider>

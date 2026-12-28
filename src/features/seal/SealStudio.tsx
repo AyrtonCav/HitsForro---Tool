@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react';
 import { measureSealExport, renderSeal, sealFileName, toBlob } from '../../engine/render';
+import { migrateSealConfig } from '../../storage/migrate';
+import { useStudioSession } from '../../storage/session';
 import { useBrand } from '../brand/BrandProvider';
 import { savePng } from '../export/savePng';
 import { PngResult, type ExportedPng } from '../export/PngResult';
+import { PresetsPanel } from '../presets/PresetsPanel';
+import { usePresets } from '../presets/usePresets';
 import { Panel } from '../../ui/Panel';
 import { toast } from '../../ui/Toast';
 import { SealForm } from './SealForm';
@@ -12,10 +16,19 @@ import { useSealConfig } from './useSealConfig';
 import { useSealPreview, type StageBg } from './useSealPreview';
 
 export function SealStudio() {
-  const { config, patch } = useSealConfig();
+  const { config, patch, applyConfig } = useSealConfig();
   const { brand, imageFor, srcFor } = useBrand();
   const { bg, bgUrl, setBg, setBgUrl } = useSealPreview();
   const [result, setResult] = useState<ExportedPng | null>(null);
+
+  useStudioSession({
+    studio: 'seal',
+    config,
+    apply: applyConfig,
+    migrate: migrateSealConfig,
+  });
+
+  const presets = usePresets({ kind: 'seal', config, applyConfig });
 
   // marca global: nome e @ são os mesmos nos dois estúdios
   const cfg = useMemo(
@@ -113,6 +126,15 @@ export function SealStudio() {
       </div>
 
       <div className="mt-3">
+        <Panel title="Presets">
+          <PresetsPanel
+            presets={presets.presets}
+            dirty={presets.dirty}
+            onSave={presets.save}
+            onApply={presets.apply}
+            onRemove={presets.remove}
+          />
+        </Panel>
         <PngResult result={result} />
       </div>
     </main>

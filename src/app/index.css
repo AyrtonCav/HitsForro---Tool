@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens portados das duas ferramentas originais. A paleta do cartão e a do
+ * selo eram quase iguais; aqui vale a do cartão para o app inteiro.
+ */
+:root {
+  --bg: #f2f3f7;
+  --panel: #fff;
+  --ink: #0b1020;
+  --mut: #5b6478;
+  --line: #d9dde7;
+  --acc: #1d4ed8;
+  --accink: #fff;
+  --c1: #e6e9f0;
+  --c2: #d3d8e4;
+  color-scheme: light dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0b1020;
+    --panel: #141b30;
+    --ink: #eef1fa;
+    --mut: #9aa4bd;
+    --line: #2a3350;
+    --acc: #3b6df0;
+    --c1: #2a3350;
+    --c2: #222a44;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1020;
+  --panel: #141b30;
+  --ink: #eef1fa;
+  --mut: #9aa4bd;
+  --line: #2a3350;
+  --acc: #3b6df0;
+  --c1: #2a3350;
+  --c2: #222a44;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+/* xadrez de transparência da prévia */
+.checker {
+  background: repeating-conic-gradient(var(--c1) 0 25%, var(--c2) 0 50%) 0 0 / 16px 16px;
+}
+
+/* barra fixa do rodapé, acima do safe-area do iPhone */
+.safe-b {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}

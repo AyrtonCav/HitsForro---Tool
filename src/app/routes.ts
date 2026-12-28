@@ -4,6 +4,7 @@ export type RouteId = 'cartao' | 'selo' | 'ajustes';
 
 export const ROUTES: readonly { id: RouteId; path: string; label: string }[] = [
   { id: 'cartao', path: '/cartao', label: 'Cartão' },
+  { id: 'selo', path: '/selo', label: 'Selo' },
 ];
 
 function fromPath(pathname: string): RouteId {

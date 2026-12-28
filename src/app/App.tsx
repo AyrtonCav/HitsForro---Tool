@@ -1,24 +1,31 @@
 import { BrandProvider } from '../features/brand/BrandProvider';
 import { CardStudio } from '../features/card/CardStudio';
+import { SealStudio } from '../features/seal/SealStudio';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import { Toaster } from '../ui/Toast';
-import { ROUTES, useRoute } from './routes';
+import { ROUTES, useRoute, type RouteId } from './routes';
 
 export function App() {
-  const [route] = useRoute();
+  const [route, go] = useRoute();
+
+  // o selo é uma grade de duas colunas a partir de 300px (como no original)
+  const width = route === 'selo' ? 'max-w-[980px]' : 'max-w-[560px]';
 
   return (
     <BrandProvider>
-      <div className="mx-auto min-h-dvh max-w-[560px]">
+      <div className={`mx-auto min-h-dvh ${width}`}>
         {ROUTES.length > 1 && (
-          <nav className="flex gap-[3px] px-3 pt-2">
-            {ROUTES.map((r) => (
-              <span key={r.id} className="flex-1 text-center text-xs text-[var(--mut)]">
-                {r.label}
-              </span>
-            ))}
+          <nav className="px-3 pt-2">
+            <SegmentedControl<RouteId>
+              label="Seção"
+              value={route}
+              options={ROUTES.map((r) => ({ value: r.id, label: r.label }))}
+              onChange={go}
+            />
           </nav>
         )}
         {route === 'cartao' && <CardStudio />}
+        {route === 'selo' && <SealStudio />}
       </div>
       <Toaster />
     </BrandProvider>

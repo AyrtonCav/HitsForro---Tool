@@ -61,15 +61,50 @@ export function cardFileName(cfg: CardConfig): string {
 }
 
 /**
- * Tamanho do PNG do selo em unidades base (`size()` do original).
+ * Tamanho do PNG do selo em unidades base (`size()` do original), junto com a
+ * largura da pílula (`layoutW`) — é ela que define a escala de prévia e export.
  *
  * A logo não entra na conta: ela é recortada dentro da pílula, então não muda
  * a caixa. O parâmetro não existe aqui de propósito — quem precisa do tamanho
- * exportado usa `renderSeal`, que devolve `width`/`height` já com a escala.
+ * exportado usa `measureSealExport`, que já aplica a qualidade escolhida.
  */
-export function measureSeal(cfg: SealConfig): { w: number; h: number } {
+export function measureSeal(cfg: SealConfig): { w: number; h: number; layoutW: number } {
   const z = sealSize(cfg);
-  return { w: z.w, h: z.h };
+  return { w: z.w, h: z.h, layoutW: z.L.w };
+}
+
+/**
+ * Desenha o selo numa escala arbitrária (`s` = pixels por unidade base).
+ *
+ * `renderSeal` usa por baixo; a prévia usa direto, porque ela desenha numa
+ * escala que vem do tamanho da tela, não da largura de vídeo escolhida.
+ */
+export function renderSealScaled(
+  cfg: SealConfig,
+  s: number,
+  logo: HTMLImageElement | null,
+): RenderResult {
+  const z = sealSize(cfg);
+  const width = Math.round(z.w * s);
+  const height = Math.round(z.h * s);
+  const canvas = makeCanvas(width, height);
+  drawSeal(canvas.getContext('2d')!, cfg, s, logo);
+  return { canvas, width, height };
+}
+
+/** `s = width * quality / layoutW` — a escala de export do original. */
+function sealScale(cfg: SealConfig, scale: SealQuality): number {
+  return (cfg.width * scale) / sealSize(cfg).L.w;
+}
+
+/** Tamanho do PNG do selo, sem renderizar. */
+export function measureSealExport(
+  cfg: SealConfig,
+  scale: SealQuality = cfg.quality,
+): { w: number; h: number } {
+  const z = sealSize(cfg);
+  const s = sealScale(cfg, scale);
+  return { w: Math.round(z.w * s), h: Math.round(z.h * s) };
 }
 
 /**
@@ -84,13 +119,7 @@ export function renderSeal(
   scale: SealQuality = cfg.quality,
   logo: HTMLImageElement | null = null,
 ): RenderResult {
-  const z = sealSize(cfg);
-  const s = (cfg.width * scale) / z.L.w;
-  const width = Math.round(z.w * s);
-  const height = Math.round(z.h * s);
-  const canvas = makeCanvas(width, height);
-  drawSeal(canvas.getContext('2d')!, cfg, s, logo);
-  return { canvas, width, height };
+  return renderSealScaled(cfg, sealScale(cfg, scale), logo);
 }
 
 /**

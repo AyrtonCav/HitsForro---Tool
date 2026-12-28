@@ -31,9 +31,11 @@ export function Slider({
   };
   return (
     <div className={`mb-2 ${disabled ? 'opacity-45' : ''}`}>
-      <div className="flex justify-between text-sm text-[var(--mut)]">
-        <label htmlFor={id}>{label}</label>
-        <output htmlFor={id} className="font-semibold text-[var(--ink)] tabular-nums">
+      <div className="flex items-baseline justify-between gap-2 text-sm text-[var(--mut)]">
+        <label htmlFor={id} className="min-w-0 flex-1">
+          {label}
+        </label>
+        <output htmlFor={id} className="flex-none font-semibold text-[var(--ink)] tabular-nums">
           {value}
           {unit}
         </output>

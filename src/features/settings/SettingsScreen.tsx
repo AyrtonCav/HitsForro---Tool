@@ -3,6 +3,7 @@ import { DEFAULT_CARD } from '../../engine/card/config';
 import { DEFAULT_SEAL } from '../../engine/seal/config';
 import { downloadBackup, restoreBackup, type ImportMode } from '../../storage/backup';
 import { writeSession } from '../../storage/db';
+import { forgetSession } from '../../storage/session';
 import { useCardConfig } from '../card/useCardConfig';
 import { useSealConfig } from '../seal/useSealConfig';
 import { useBrand } from '../brand/BrandProvider';
@@ -137,6 +138,8 @@ export function SettingsScreen() {
             onClick={() => {
               resetCard();
               void writeSession('card', DEFAULT_CARD);
+              // sem isto, voltar para o estúdio reaplicaria a sessão antiga
+              forgetSession('card');
               toast('Estúdio do cartão resetado.');
             }}
           >
@@ -149,6 +152,7 @@ export function SettingsScreen() {
             onClick={() => {
               resetSeal();
               void writeSession('seal', DEFAULT_SEAL);
+              forgetSession('seal');
               toast('Estúdio do selo resetado.');
             }}
           >

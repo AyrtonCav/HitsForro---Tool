@@ -1,0 +1,98 @@
+/*
+ * Fundação de estilo da casca — SPEC-02, passo 1.
+ *
+ * Este é o único arquivo com valores visuais literais. Os componentes leem os
+ * tokens por `var(--…)`; trocar a linguagem visual é trocar valores aqui, não
+ * caçar hexadecimal em componente.
+ *
+ * Neste passo os valores são exatamente os que já existiam: criar o arquivo não
+ * muda um pixel da tela. O motor do PNG não lê nada daqui.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* cor — papéis, não nomes de cor */
+  --bg: #f2f3f7;
+  --panel: #ffffff;
+  --ink: #0b1020;
+  --mut: #5b6478;
+  --line: #d9dde7;
+  --acc: #1d4ed8;
+  --accink: #ffffff;
+  --c1: #e6e9f0;
+  --c2: #d3d8e4;
+
+  /* espaço */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
+  /* raio */
+  --r-1: 10px;
+  --r-2: 12px;
+  --r-3: 16px;
+
+  /* tipo — fonte do sistema por decisão do projeto (ARQUITETURA.md §2) */
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial,
+    sans-serif;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 15px;
+  --t-lg: 17px;
+  --t-xl: 22px;
+
+  /* toque e movimento */
+  --tap: 44px;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* recortes do iPhone */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  box-sizing: border-box;
+  padding-top: var(--safe-t);
+  padding-bottom: var(--safe-b);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0b1020;
+    --panel: #141b30;
+    --ink: #eef1fa;
+    --mut: #9aa4bd;
+    --line: #2a3350;
+    --acc: #3b6df0;
+    --c1: #2a3350;
+    --c2: #222a44;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b1020;
+  --panel: #141b30;
+  --ink: #eef1fa;
+  --mut: #9aa4bd;
+  --line: #2a3350;
+  --acc: #3b6df0;
+  --c1: #2a3350;
+  --c2: #222a44;
+}
+
+/* Nada de transição para quem pediu menos movimento no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

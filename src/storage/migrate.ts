@@ -7,7 +7,7 @@
 import { DEFAULT_CARD, withDef, type CardConfig, type CardVersion } from '../engine/card/config';
 import { DEFAULT_SEAL, type SealConfig, type SealQuality, type SealTheme } from '../engine/seal/config';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface BrandRecord {
   schemaVersion: number;
@@ -32,6 +32,34 @@ export interface AssetRecord {
   blob: Blob;
   w: number;
   h: number;
+}
+
+/* ─── ideias (SPEC-03) ─────────────────────────────────────────────────────
+ * O modelo da spec, com o sufixo `Record` que o resto da camada usa.
+ * `uses` fica dentro da ideia de propósito: toda consulta que interessa é
+ * "esta ideia e seu histórico".
+ */
+export type IdeaFormat = 'lyrics' | 'corte' | 'trend' | 'outro';
+export type IdeaState = 'acervo' | 'editando';
+
+export interface IdeaUseRecord {
+  id: string;
+  date: string;
+  postUrl: string | null;
+  captionUsed: string | null;
+  note: string;
+}
+
+export interface IdeaRecord {
+  schemaVersion: number;
+  id: string;
+  caption: string;
+  sourceUrl: string | null;
+  thumbId: string | null;
+  format: IdeaFormat | null;
+  state: IdeaState;
+  createdAt: string;
+  uses: IdeaUseRecord[];
 }
 
 type Raw = Record<string, unknown>;
@@ -106,6 +134,60 @@ export function migrateSealConfig(raw: unknown): SealConfig {
     quality: q as SealQuality,
     clip: bool(raw.clip, d.clip),
     logoAssetId: typeof raw.logoAssetId === 'string' ? raw.logoAssetId : null,
+  };
+}
+
+const IDEA_FORMATS: readonly IdeaFormat[] = ['lyrics', 'corte', 'trend', 'outro'];
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function optionalStr(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  return t ? t : null;
+}
+
+export function migrateIdeaUse(raw: unknown): IdeaUseRecord | null {
+  if (!isObj(raw)) return null;
+  const date = typeof raw.date === 'string' && ISO_DAY.test(raw.date) ? raw.date : null;
+  if (!date) return null;
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : crypto.randomUUID(),
+    date,
+    postUrl: optionalStr(raw.postUrl),
+    captionUsed: optionalStr(raw.captionUsed),
+    note: str(raw.note, ''),
+  };
+}
+
+/**
+ * Regra §2.1: ideia sem legenda e sem link é lixo acidental — não entra no
+ * acervo nem na importação de um backup.
+ */
+export function migrateIdea(raw: unknown): IdeaRecord | null {
+  if (!isObj(raw) || typeof raw.id !== 'string' || !raw.id) return null;
+  const caption = str(raw.caption, '');
+  const sourceUrl = optionalStr(raw.sourceUrl);
+  if (!caption.trim() && !sourceUrl) return null;
+  const format =
+    typeof raw.format === 'string' && IDEA_FORMATS.includes(raw.format as IdeaFormat)
+      ? (raw.format as IdeaFormat)
+      : null;
+  const uses = Array.isArray(raw.uses)
+    ? raw.uses
+        .map(migrateIdeaUse)
+        .filter((u): u is IdeaUseRecord => u !== null)
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    : [];
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: raw.id,
+    caption,
+    sourceUrl,
+    thumbId: typeof raw.thumbId === 'string' && raw.thumbId ? raw.thumbId : null,
+    format,
+    state: raw.state === 'editando' ? 'editando' : 'acervo',
+    createdAt: str(raw.createdAt, new Date(0).toISOString()),
+    uses,
   };
 }
 

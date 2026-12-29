@@ -11,21 +11,26 @@
 import { clear, del, get, keys, set, type UseStore } from 'idb-keyval';
 import {
   migrateBrand,
+  migrateIdea,
   migratePreset,
   type AssetRecord,
   type BrandRecord,
+  type IdeaRecord,
   type PresetRecord,
 } from './migrate';
 
 const DB_NAME = 'hits-forro-studio';
-const STORES = ['brand', 'presets', 'assets', 'session'] as const;
+// v2 (SPEC-03): `ideas` e `meta`. O upgrade cria só o que falta, então a base
+// de quem já usava o app sobe sem perder nada.
+const DB_VERSION = 2;
+const STORES = ['brand', 'presets', 'assets', 'session', 'ideas', 'meta'] as const;
 type StoreName = (typeof STORES)[number];
 
 let opening: Promise<IDBDatabase> | null = null;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       for (const name of STORES) {
@@ -119,6 +124,66 @@ export async function listAssets(): Promise<AssetRecord[]> {
   const ids = (await keys(s)) as string[];
   const all = await Promise.all(ids.map((id) => get(id, s)));
   return all.filter((a): a is AssetRecord => !!a && a.blob instanceof Blob);
+}
+
+// ─── ideias ─────────────────────────────────────────────────────────────────
+export async function listIdeas(): Promise<IdeaRecord[]> {
+  const s = await store('ideas');
+  const ids = (await keys(s)) as string[];
+  const all = await Promise.all(ids.map((id) => get(id, s)));
+  return all
+    .map(migrateIdea)
+    .filter((i): i is IdeaRecord => i !== null)
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+}
+
+export async function readIdea(id: string): Promise<IdeaRecord | null> {
+  return migrateIdea(await get(id, await store('ideas')));
+}
+
+export async function writeIdea(idea: IdeaRecord): Promise<void> {
+  await set(idea.id, idea, await store('ideas'));
+}
+
+export async function deleteIdea(id: string): Promise<void> {
+  await del(id, await store('ideas'));
+}
+
+// ─── meta (datas de manutenção) ─────────────────────────────────────────────
+export interface MetaRecord {
+  lastBackupAt: string | null;
+}
+
+const META_KEY = 'meta';
+
+export async function readMeta(): Promise<MetaRecord> {
+  const raw = (await get(META_KEY, await store('meta'))) as Partial<MetaRecord> | undefined;
+  return {
+    lastBackupAt: typeof raw?.lastBackupAt === 'string' ? raw.lastBackupAt : null,
+  };
+}
+
+export async function writeLastBackupAt(iso: string): Promise<void> {
+  const current = await readMeta();
+  await set(META_KEY, { ...current, lastBackupAt: iso }, await store('meta'));
+}
+
+// ─── manutenção de assets ───────────────────────────────────────────────────
+/**
+ * Remove um asset só quando nada mais aponta para ele — nem uma ideia, nem a
+ * logo da marca. É a limpeza de miniatura órfã da SPEC-03.
+ */
+export async function removeAssetIfOrphan(id: string): Promise<void> {
+  const [ideas, brand] = await Promise.all([listIdeas(), readBrand()]);
+  if (brand?.logoAssetId === id) return;
+  if (ideas.some((i) => i.thumbId === id)) return;
+  await removeAsset(id);
+}
+
+/** Soma dos blobs guardados — a tela de ajustes avisa quando passa de 80 MB. */
+export async function assetBytes(): Promise<number> {
+  const assets = await listAssets();
+  return assets.reduce((sum, a) => sum + a.blob.size, 0);
 }
 
 // ─── sessão (último estado de cada estúdio) ─────────────────────────────────

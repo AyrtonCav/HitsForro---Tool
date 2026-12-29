@@ -34,13 +34,13 @@ async function createIdea(
   page: Page,
   { caption, url, photo }: { caption?: string; url?: string; photo?: string },
 ) {
-  await page.getByRole('button', { name: 'Nova ideia' }).click();
+  await page.locator('.fab').click();
   if (caption) await page.locator('#new-caption').fill(caption);
   if (url) await page.locator('#new-url').fill(url);
   if (photo) {
     await page.locator('input[type=file]').setInputFiles(photo);
     // a redução para 400 px roda em canvas: salvar antes disso perderia a foto
-    await page.waitForSelector('.idea-hero img', { timeout: 20_000 });
+    await page.waitForSelector('.thumb img', { timeout: 20_000 });
   }
   await page.getByRole('button', { name: 'Salvar ideia' }).click();
   await page.waitForSelector('.idea-hero');
@@ -81,9 +81,9 @@ async function assets(page: Page) {
 test('captura aceita legenda, link ou os dois — e recusa vazio', async ({ page }) => {
   await page.goto('/ideias');
   await page.waitForSelector('.acervo-count');
-  await expect(page.locator('.empty')).toContainText('Nenhuma ideia ainda');
+  await expect(page.locator('.empty')).toContainText('O acervo está vazio');
 
-  await page.getByRole('button', { name: 'Nova ideia' }).click();
+  await page.locator('.fab').click();
   await expect(page.getByRole('button', { name: 'Salvar ideia' })).toBeDisabled();
 
   await page.locator('#new-caption').fill('Só legenda');
@@ -99,7 +99,8 @@ test('captura aceita legenda, link ou os dois — e recusa vazio', async ({ page
   await back(page);
 
   await expect(page.locator('.idea-row')).toHaveCount(3);
-  await expect(page.locator('.acervo-count')).toContainText('3 nunca usadas');
+  await expect(page.locator('.acervo-count .hero-num')).toHaveText('3');
+  await expect(page.locator('.acervo-count .l1')).toHaveText('nunca usadas');
 });
 
 test('registrar uso muda o rótulo e a linha sai das nunca usadas', async ({ page }) => {
@@ -117,7 +118,8 @@ test('registrar uso muda o rótulo e a linha sai das nunca usadas', async ({ pag
 
   await page.locator('.idea-row').first().getByRole('button', { name: 'Registrar uso hoje' }).click();
   await expect(page.locator('.idea-row')).toHaveCount(1);
-  await expect(page.locator('.acervo-count')).toContainText('1 nunca usada');
+  await expect(page.locator('.acervo-count .hero-num')).toHaveText('1');
+  await expect(page.locator('.acervo-count .l1')).toHaveText('nunca usada');
 
   await page.getByRole('button', { name: 'Usadas', exact: true }).click();
   await expect(page.locator('.idea-row')).toHaveCount(1);
@@ -129,10 +131,10 @@ test('reusar não altera a legenda base e guarda a versão publicada', async ({ 
   await page.waitForSelector('.acervo-count');
   await createIdea(page, { caption: 'Base canônica', url: 'https://instagram.com/p/1/' });
 
-  await page.getByRole('button', { name: 'Registrar uso' }).first().click();
+  await page.getByRole('button', { name: 'Registrar uso' }).click();
   await page.locator('#use-caption').fill('Versão publicada, diferente');
   await page.locator('#use-note').fill('rodou no stories');
-  await page.getByRole('button', { name: 'Registrar uso' }).last().click();
+  await page.getByRole('button', { name: 'Registrar', exact: true }).click();
 
   await expect(page.locator('.use-alt')).toHaveText('Versão publicada, diferente');
   await expect(page.locator('.use-note')).toHaveText('rodou no stories');
@@ -140,10 +142,11 @@ test('reusar não altera a legenda base e guarda a versão publicada', async ({ 
 
   // regrava no banco e a base continua a mesma (já usada, então em "Todas")
   await back(page);
-  await page.getByRole('button', { name: 'Todas' }).click();
+  await page.getByRole('button', { name: 'Todas', exact: true }).click();
   await page.locator('.idea-open').first().click();
   await expect(page.locator('#idea-caption')).toHaveValue('Base canônica');
-  await expect(page.locator('.idea-meta')).toContainText('1× · última');
+  // o detalhe mostra o histórico; o "1× · última 12 mar" é da linha da lista
+  await expect(page.locator('.section-label', { hasText: 'Histórico' })).toContainText('1 uso');
 });
 
 test('"em edição" independe de já ter sido publicada', async ({ page }) => {
@@ -151,10 +154,11 @@ test('"em edição" independe de já ter sido publicada', async ({ page }) => {
   await page.waitForSelector('.acervo-count');
   await createIdea(page, { caption: 'Vai para a terceira publicação' });
 
-  await page.locator('.sw').filter({ hasText: 'Em edição' }).click();
-  await expect(page.locator('#idea-editing')).toBeChecked();
-  await page.getByRole('button', { name: 'Registrar uso' }).first().click();
-  await page.getByRole('button', { name: 'Registrar uso' }).last().click();
+  const estado = page.getByRole('button', { name: 'Em edição', exact: true });
+  await estado.click();
+  await expect(estado).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Registrar uso' }).click();
+  await page.getByRole('button', { name: 'Registrar', exact: true }).click();
   await back(page);
 
   await page.getByRole('button', { name: 'Em edição' }).click();
@@ -171,7 +175,7 @@ test('abrir no estúdio leva a legenda e a ideia continua acessível', async ({ 
   await page.waitForURL('**/cartao');
   await expect(page.locator('#card-text')).toHaveValue('A nova geração nunca vai entender.');
 
-  await page.getByRole('button', { name: 'Ideias' }).click();
+  await page.getByRole('button', { name: 'Acervo' }).click();
   await page.waitForURL('**/ideias');
   await expect(page.getByRole('button', { name: 'Voltar' })).toBeVisible();
   await expect(page.locator('#idea-caption')).toHaveValue(
@@ -197,16 +201,16 @@ test('excluir a ideia apaga os usos e a miniatura órfã', async ({ page }) => {
   await page.waitForSelector('.acervo-count');
   await createIdea(page, { caption: 'Some depois', photo: PHOTO });
 
-  await page.getByRole('button', { name: 'Registrar uso' }).first().click();
-  await page.getByRole('button', { name: 'Registrar uso' }).last().click();
+  await page.getByRole('button', { name: 'Registrar uso' }).click();
+  await page.getByRole('button', { name: 'Registrar', exact: true }).click();
   await expect(page.locator('.use-date')).toHaveCount(1);
 
-  page.on('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Excluir ideia' }).click();
+  await page.getByRole('button', { name: /^Excluir ideia e / }).click();
 
   await expect(page.locator('.acervo-count')).toBeVisible();
   await expect(page.locator('.idea-row')).toHaveCount(0);
-  await expect(page.locator('.acervo-count')).toContainText('0 nunca usadas');
+  await expect(page.locator('.acervo-count .hero-num')).toHaveText('0');
   await expect.poll(async () => (await assets(page)).length).toBe(0);
 });
 
@@ -215,10 +219,11 @@ test('backup com ideia e miniatura volta numa instalação limpa', async ({ page
   await page.waitForSelector('.acervo-count');
   await createIdea(page, { caption: 'Ideia do backup', url: 'https://instagram.com/p/9/', photo: PHOTO });
 
+  await back(page);
   await page.getByRole('button', { name: 'Ajustes' }).click();
   await page.waitForSelector('.settings');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Baixar backup' }).click();
+  await page.getByRole('button', { name: 'Exportar backup' }).click();
   const file = await (await download).path();
   expect(file).toBeTruthy();
   const backup = JSON.parse(fs.readFileSync(file!, 'utf8')) as {
@@ -228,7 +233,7 @@ test('backup com ideia e miniatura volta numa instalação limpa', async ({ page
   expect(backup.ideas).toHaveLength(1);
   expect(backup.ideas[0].caption).toBe('Ideia do backup');
   expect(backup.assets.some((a) => a.dataUrl.startsWith('data:image/'))).toBe(true);
-  await expect(page.locator('.settings .presets-note').first()).toContainText('Último backup:');
+  await expect(page.locator('.settings')).toContainText('Último backup');
 
   // instalação limpa: outro contexto, banco vazio
   const fresh = await browser.newContext({
@@ -294,11 +299,11 @@ test('base antiga (v1, sem ideias) migra sem perder presets', async ({ page }) =
 
   await page.goto('/cartao');
   await page.waitForSelector('canvas[aria-label="Prévia do cartão"]');
-  await page.getByRole('tab', { name: 'Presets' }).click();
+  await page.getByRole('button', { name: 'Mais opções' }).click();
   await expect(page.getByText('Preset antigo')).toBeVisible();
 
   await page.goto('/ideias');
   await page.waitForSelector('.acervo-count');
   await expect(page.locator('.acervo-count')).toContainText('0');
-  await expect(page.locator('.empty')).toContainText('Nenhuma ideia ainda');
+  await expect(page.locator('.empty')).toContainText('O acervo está vazio');
 });

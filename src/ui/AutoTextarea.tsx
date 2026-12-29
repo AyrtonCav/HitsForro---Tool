@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
 
-/** Textarea que cresce com o conteúdo — sem caixa de rolagem dentro da gaveta. */
+/**
+ * Campo multilinha que cresce com o conteúdo, sem barra de rolagem interna.
+ * A caixa visual é `.input.multiline`; o `height` é ajustado ao texto.
+ */
 export function AutoTextarea({ value, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
 

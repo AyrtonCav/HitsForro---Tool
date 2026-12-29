@@ -1,24 +1,43 @@
+import { useId } from 'react';
+
 interface Props {
-  id: string;
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
 }
 
-/** Linha com rótulo e interruptor. Monocromático de propósito: a cor é do PNG. */
-export function Switch({ id, label, checked, onChange }: Props) {
+/**
+ * `.switch-row` do DS: a linha inteira é o alvo de 52, o rótulo nunca muda e o
+ * estado é a posição do pino (`role="switch"` + `aria-checked`).
+ */
+export function Switch({ label, checked, onChange, disabled = false }: Props) {
+  const id = useId();
+  const toggle = () => {
+    if (!disabled) onChange(!checked);
+  };
+
   return (
-    <label className="sw" htmlFor={id}>
-      <span>{label}</span>
-      <span className="sw-box">
-        <input
-          id={id}
-          type="checkbox"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        <span className="sw-track" aria-hidden="true" />
+    <div
+      className={`switch-row${disabled ? ' disabled' : ''}`}
+      onClick={toggle}
+      role="presentation"
+    >
+      <span className="lbl" id={id}>
+        {label}
       </span>
-    </label>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={id}
+        disabled={disabled}
+        className={`switch${checked ? ' on' : ''}${disabled ? ' is-disabled' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          toggle();
+        }}
+      />
+    </div>
   );
 }

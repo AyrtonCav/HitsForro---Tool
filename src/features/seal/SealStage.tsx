@@ -85,10 +85,10 @@ export function SealStage({ cfg, logo }: Props) {
   }, [setPos]);
 
   return (
-    <div className="stage-holder">
+    <div className="stage-wrap">
       <div
         ref={stageRef}
-        className={`stage${bg === 'xad' ? ' checker' : ''}${bg === 'demo' ? ' stage-demo' : ''}`}
+        className={`stage${bg === 'xad' ? ' checker' : ''}`}
         style={bg === 'img' && bgUrl ? { background: `url(${bgUrl}) center/cover` } : undefined}
       >
         <canvas

@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import { M } from '../../engine/card/constants';
 import { measureCard, renderCard } from '../../engine/render';
 import type { CardConfig } from '../../engine/card/config';
 
@@ -10,8 +9,8 @@ interface Props {
 
 /**
  * Prévia do cartão: o canvas é exatamente o PNG (o motor já inclui a margem),
- * escalado pela largura disponível. As marcas de corte mostram onde a margem
- * transparente termina — no fullBleed não há margem e elas somem.
+ * escalado pela largura de `.preview-canvas`. As marcas de corte em barro
+ * mostram a peça; no fullBleed não há margem e elas somem.
  */
 export function CardPreview({ cfg, logo }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -40,31 +39,6 @@ export function CardPreview({ cfg, logo }: Props) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, pxW, pxH);
       ctx.drawImage(res.canvas, 0, 0, pxW, pxH);
-
-      const color = getComputedStyle(wrap).getPropertyValue('--lp-guide').trim();
-      if (!color || cfg.fullBleed) return;
-
-      const inset = M * scale * dpr;
-      const lw = Math.max(1, Math.round(dpr));
-      const t = 10 * dpr;
-      const corners: [number, number, number, number][] = [
-        [inset, inset, -1, -1],
-        [pxW - inset, inset, 1, -1],
-        [inset, pxH - inset, -1, 1],
-        [pxW - inset, pxH - inset, 1, 1],
-      ];
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      for (const [cx, cy, sx, sy] of corners) {
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + sx * t, cy);
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx, cy + sy * t);
-      }
-      ctx.stroke();
-      ctx.restore();
     };
 
     draw();
@@ -75,7 +49,15 @@ export function CardPreview({ cfg, logo }: Props) {
   }, [cfg, logo]);
 
   return (
-    <div ref={wrapRef} className="lp">
+    <div ref={wrapRef} className="preview-canvas">
+      {!cfg.fullBleed && (
+        <>
+          <span className="crop tl" aria-hidden="true" />
+          <span className="crop tr" aria-hidden="true" />
+          <span className="crop bl" aria-hidden="true" />
+          <span className="crop br" aria-hidden="true" />
+        </>
+      )}
       <canvas ref={canvasRef} role="img" aria-label="Prévia do cartão" />
     </div>
   );

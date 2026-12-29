@@ -1,0 +1,80 @@
+/*
+ * Base — reset, corpo e o que a plataforma exige (SPEC-04 §4.1.4).
+ *
+ * `color-scheme: dark` porque o DS é escuro por decisão: sem isto, o seletor de
+ * data e a barra de rolagem do Safari apareceriam claros no meio da tela.
+ *
+ * Nada de `prefers-color-scheme` para escolher tema — o app é escuro; a única
+ * media query de cor que existe no código é a de movimento reduzido.
+ */
+:root {
+  color-scheme: dark;
+
+  /* recortes do iPhone: a moldura do documento vira área segura de verdade */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  /* altura do teclado, medida por JS (visualViewport) quando há folha aberta */
+  --kb: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+/* O DS desenha o estado de foco como `.is-focus`; no app real ele vem do
+   teclado. Os valores são os mesmos (aro de 2 px em barro). */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Teclado em iOS: nada de zoom ao focar um campo. */
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton {
+    animation: none;
+  }
+}

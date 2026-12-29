@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { Icon } from './Icon';
 
 interface ToastState {
   message: string | null;
@@ -18,21 +19,24 @@ export function toast(message: string): void {
   useToastStore.getState().show(message);
 }
 
-/** Aviso flutuante acima da barra de ação. Some sozinho. */
+/** Confirmação discreta: uma linha em pílula, acima da barra de ação. */
 export function Toaster() {
   const message = useToastStore((s) => s.message);
   const close = useToastStore((s) => s.close);
 
   useEffect(() => {
     if (!message) return;
-    const t = setTimeout(close, 4000);
+    const t = setTimeout(close, 3000);
     return () => clearTimeout(t);
   }, [message, close]);
 
   if (!message) return null;
   return (
-    <p role="status" className="toast">
-      {message}
-    </p>
+    <div className="toast-layer">
+      <p role="status" className="toast">
+        <Icon name="check" />
+        {message}
+      </p>
+    </div>
   );
 }

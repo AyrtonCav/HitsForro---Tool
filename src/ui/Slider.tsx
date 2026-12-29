@@ -1,3 +1,5 @@
+import { useState, type CSSProperties } from 'react';
+
 interface Props {
   id: string;
   label: string;
@@ -6,15 +8,21 @@ interface Props {
   max: number;
   step: number;
   unit?: string;
-  /** Valor de design — desenha a marca no trilho e o "padrão" quando se sai dele. */
+  /** Valor de design: quando o atual sai dele, o número fica em barro. */
   fallback?: number;
   disabled?: boolean;
+  hint?: string;
   onChange: (value: number) => void;
 }
 
 /**
- * Ajuste fino: valor em cima, trilho com a marca do padrão e passo de ±1 no
- * `step`, com a mesma conta do original: `min(max, max(min, value + step*dir))`.
+ * `.slider-row` do DS. O preenchimento do trilho depende de `--pct`, que no
+ * documento é calculado por JS e aqui vai no `style` — sem isso todo slider
+ * aparece meio preenchido (SPEC-04 §4.1.3).
+ *
+ * O valor é "sempre visível e editável": arrastar não alcança 1080 de 700–1080
+ * com dedo, então o número ao lado do rótulo é um campo — digita-se o valor
+ * exato e ele é preso à faixa no `blur`.
  */
 export function Slider({
   id,
@@ -26,70 +34,65 @@ export function Slider({
   unit = '',
   fallback,
   disabled = false,
+  hint,
   onChange,
 }: Props) {
-  const bump = (dir: number) => {
-    const s = step || 1;
-    onChange(Math.min(max, Math.max(min, value + s * dir)));
+  const [draft, setDraft] = useState<string | null>(null);
+  const span = max - min;
+  const pct = span === 0 ? 0 : ((value - min) / span) * 100;
+  const offDefault = fallback !== undefined && value !== fallback;
+
+  const commit = () => {
+    if (draft === null) return;
+    const parsed = Number(draft.replace(',', '.'));
+    setDraft(null);
+    if (!Number.isFinite(parsed)) return;
+    const snapped = Number((Math.round(parsed / step) * step).toFixed(4));
+    onChange(Math.min(max, Math.max(min, snapped)));
   };
-  const pct = fallback === undefined ? 0 : ((fallback - min) / (max - min)) * 100;
-  // "900 px" tem espaço; "1.5%" não. O sufixo é o mesmo nos dois lugares.
-  const u = unit === 'px' ? ' px' : unit;
 
   return (
-    <div className={disabled ? 'sl is-off' : 'sl'}>
-      <div className="sl-top">
-        <label htmlFor={id}>{label}</label>
-        <span className="sl-val">
-          {value}
-          {u}
-          {fallback !== undefined && value !== fallback && (
-            <em>
-              padrão {fallback}
-              {u}
-            </em>
-          )}
-        </span>
-      </div>
-      <div className="sl-rail">
-        <button
-          type="button"
-          className="sl-step"
-          aria-label={`Diminuir ${label}`}
-          disabled={disabled}
-          onClick={() => bump(-1)}
+    <div className={`slider-row${disabled ? ' is-off' : ''}`}>
+      <div className="slider-top">
+        <label className="sl" htmlFor={id}>
+          {label}
+        </label>
+        <span
+          className={`slider-val${disabled ? ' is-disabled' : ''}`}
+          style={offDefault ? { color: 'var(--brand)' } : undefined}
         >
-          −
-        </button>
-        <div className="sl-track">
           <input
-            id={id}
-            type="range"
+            className="v"
+            type="number"
+            inputMode="decimal"
             min={min}
             max={max}
             step={step}
-            value={value}
+            value={draft ?? String(value)}
             disabled={disabled}
-            onChange={(e) => onChange(Number(e.target.value))}
+            aria-label={`${label} (valor)`}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}
           />
-          {fallback !== undefined && (
-            <span
-              className="sl-tick"
-              aria-hidden="true"
-              style={{ left: `calc(9px + (100% - 18px) * ${pct / 100})` }}
-            />
-          )}
-        </div>
-        <button
-          type="button"
-          className="sl-step"
-          aria-label={`Aumentar ${label}`}
-          disabled={disabled}
-          onClick={() => bump(1)}
-        >
-          +
-        </button>
+          {unit && <span className="u">{unit}</span>}
+        </span>
       </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        className={disabled ? 'disabled' : undefined}
+        style={{ '--pct': `${pct}%` } as CSSProperties}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+      {hint && <span className="hint">{hint}</span>}
     </div>
   );
 }

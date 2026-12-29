@@ -1,0 +1,47 @@
+/*
+ * Tokens do app — copiados literalmente de `design/design-system.html` (SPEC-04 §3).
+ *
+ * O contraste foi medido par a par no escuro: nenhum valor aqui pode ser
+ * arredondado, aproximado ou "melhorado". Se algo parecer com contraste
+ * insuficiente, o problema está no uso, não na paleta.
+ *
+ * `--blue` é exceção: #0095F6 não é cor de interface, é a cor do selo de
+ * verificado dentro do PNG. Na UI ela só aparece onde estiver desenhando o
+ * próprio cartão ou selo.
+ *
+ * Os tokens `--page`, `--panel*`, `--p-ink*` do documento ficam de fora: eles
+ * vestem a página de documentação, não o app.
+ */
+:root {
+  --paper: #131010;
+  --surface: #1c1817;
+  --surface-2: #181413;
+  --surface-3: #241f1d;
+  --line: #2e2927;
+  --line-strong: #7a6c63;
+  --ink: #f4ede7;
+  --ink2: #b8ada5;
+  --ink3: #93877f;
+  --muted: #6e625b;
+  --brand: #e8835a;
+  --brand-soft: #2a1b14;
+  --brand-ink: #131010;
+  --danger: #f2867c;
+  --danger-ink: #131010;
+  --danger-soft: #2c1817;
+  --success: #5fc79b;
+  --warn: #e9c46a;
+  --check: #211c1a;
+  --check-2: #191514;
+  --switch-off: #3b3331;
+  --blue: #0095f6;
+
+  --shadow-float:
+    0 2px 8px rgba(0, 0, 0, 0.55), 0 16px 40px -12px rgba(0, 0, 0, 0.75);
+  --shadow-sheet: 0 -1px 0 rgba(255, 255, 255, 0.05), 0 -24px 64px rgba(0, 0, 0, 0.7);
+  --shadow-dialog: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.8);
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+}

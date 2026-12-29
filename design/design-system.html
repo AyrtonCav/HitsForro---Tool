@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hits Forró Studio — Design System</title>
+<style>
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+:root{
+  /* documento */
+  --page:#080706;
+  --page-2:#0D0B0A;
+  --panel:#12100F;
+  --panel-2:#171413;
+  --panel-line:#262120;
+  --p-ink:#F4EDE7;
+  --p-ink2:#A79C95;
+  --p-ink3:#8B8079;
+
+  /* app */
+  --paper:#131010;
+  --surface:#1C1817;
+  --surface-2:#181413;
+  --surface-3:#241F1D;
+  --line:#2E2927;
+  --line-strong:#7A6C63;
+  --ink:#F4EDE7;
+  --ink2:#B8ADA5;
+  --ink3:#93877F;
+  --muted:#6E625B;
+  --brand:#E8835A;
+  --brand-soft:#2A1B14;
+  --brand-ink:#131010;
+  --danger:#F2867C;
+  --danger-ink:#131010;
+  --danger-soft:#2C1817;
+  --success:#5FC79B;
+  --warn:#E9C46A;
+  --check:#211C1A;
+  --check-2:#191514;
+  --switch-off:#3B3331;
+  --blue:#0095F6;
+
+  --shadow-float:0 2px 8px rgba(0,0,0,.55), 0 16px 40px -12px rgba(0,0,0,.75);
+  --shadow-sheet:0 -1px 0 rgba(255,255,255,.05), 0 -24px 64px rgba(0,0,0,.7);
+  --shadow-dialog:0 0 0 1px rgba(255,255,255,.06), 0 24px 64px rgba(0,0,0,.8);
+
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page)}
+body{
+  color:var(--p-ink);font-family:var(--font);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+::selection{background:var(--brand-soft);color:var(--ink)}
+.wrap{max-width:1400px;margin:0 auto;padding:0 28px 140px}
+@media (max-width:640px){ .wrap{padding:0 16px 90px} }
+
+/* ============================================================
+   2. CABEÇALHO DO DOCUMENTO
+   ============================================================ */
+.site{padding:64px 0 44px;border-bottom:1px solid var(--panel-line)}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--brand);font-weight:600;display:block;margin-bottom:16px;
+}
+.site h1{font-size:clamp(32px,4.4vw,50px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 16px}
+.site .lede{max-width:660px;font-size:16.5px;line-height:1.55;color:var(--p-ink2);margin:0}
+.site .lede b{color:var(--p-ink);font-weight:600}
+.meta-row{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}
+.meta-row div{font-family:var(--mono);font-size:11px;color:var(--p-ink3);letter-spacing:.02em}
+.meta-row div b{color:var(--p-ink2);font-weight:400}
+
+.index{display:flex;gap:8px;flex-wrap:wrap;margin-top:32px}
+.index a{
+  font-size:12.5px;color:var(--p-ink2);text-decoration:none;border:1px solid var(--panel-line);
+  border-radius:999px;padding:6px 13px;transition:border-color .15s,color .15s;
+}
+.index a:hover{border-color:var(--brand);color:var(--p-ink)}
+.index a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* ============================================================
+   3. SEÇÕES
+   ============================================================ */
+.section{padding:72px 0 0;scroll-margin-top:24px}
+.section-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.section-num{
+  font-family:var(--mono);font-size:11px;color:var(--p-ink3);letter-spacing:.08em;
+  border:1px solid var(--panel-line);border-radius:5px;padding:3px 8px;line-height:1;
+}
+.section h2{font-size:24px;letter-spacing:-.025em;font-weight:650;margin:0}
+.section .sub{font-size:15px;color:var(--p-ink2);margin:0 0 32px;max-width:680px;line-height:1.55}
+
+/* ============================================================
+   4. PRINCÍPIOS
+   ============================================================ */
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1px;background:var(--panel-line);border:1px solid var(--panel-line);border-radius:14px;overflow:hidden}
+.principles > div{background:var(--panel);padding:24px 24px 26px}
+.principles .n{font-family:var(--mono);font-size:11px;color:var(--brand);letter-spacing:.06em;display:block;margin-bottom:12px}
+.principles h3{font-size:16px;letter-spacing:-.015em;font-weight:600;margin:0 0 8px}
+.principles p{margin:0;font-size:13.5px;line-height:1.55;color:var(--p-ink2)}
+.principles p b{color:var(--p-ink);font-weight:600}
+
+/* ============================================================
+   5. TOKENS — cartões
+   ============================================================ */
+.tok{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+.tok-card{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:24px}
+.tok-card.wide{grid-column:1/-1}
+.tok-card h3{
+  font-size:11px;font-family:var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--p-ink3);font-weight:500;margin:0 0 20px;display:flex;justify-content:space-between;gap:12px;
+}
+.tok-card h3 em{font-style:normal;color:var(--p-ink3);opacity:.65;letter-spacing:.04em;text-transform:none}
+
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sw-item{border:1px solid var(--panel-line);border-radius:10px;overflow:hidden}
+.sw-chip{height:52px}
+.sw-item .lbl{padding:7px 9px 8px;font-size:11px;line-height:1.35}
+.sw-item .lbl b{display:block;font-weight:550;color:var(--p-ink);letter-spacing:-.005em}
+.sw-item .lbl span{font-family:var(--mono);font-size:9.5px;color:var(--p-ink3);display:block;margin-top:2px}
+.sw-note{font-size:12.5px;color:var(--p-ink2);line-height:1.5;margin:16px 0 0}
+.sw-note b{color:var(--p-ink);font-weight:600}
+
+.typey{display:grid;gap:0}
+.typey .t-row{display:flex;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--panel-line)}
+.typey .t-row:last-child{border-bottom:0}
+.typey .t-sample{flex:1;color:var(--p-ink);letter-spacing:-.02em;line-height:1.1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typey .t-meta{font-family:var(--mono);font-size:10px;color:var(--p-ink3);white-space:nowrap;text-align:right}
+
+.scale-bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:14px}
+.scale-bars i{display:block;background:var(--brand-soft);border:1px solid var(--brand);opacity:.9;border-radius:2px 2px 0 0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:560px){ .grid-2{grid-template-columns:1fr} }
+
+.mini-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini-table th{
+  text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--p-ink3);font-weight:500;padding:0 10px 9px 0;border-bottom:1px solid var(--panel-line);
+}
+.mini-table td{padding:9px 10px 9px 0;border-bottom:1px solid var(--panel-line);color:var(--p-ink2);vertical-align:top}
+.mini-table tr:last-child td{border-bottom:0}
+.mini-table td b{color:var(--p-ink);font-weight:550}
+.mini-table .mono{font-family:var(--mono);font-size:11px;color:var(--p-ink3)}
+
+/* ============================================================
+   6. COMPONENTES
+   ============================================================ */
+.comp{
+  border-top:1px solid var(--panel-line);padding:28px 0 30px;
+  display:grid;grid-template-columns:230px 1fr;gap:32px;
+}
+.comp:first-of-type{border-top:1px solid var(--panel-line)}
+.comp-head h3{font-size:15px;letter-spacing:-.015em;font-weight:600;margin:0 0 6px}
+.comp-head p{margin:0;font-size:12.5px;line-height:1.5;color:var(--p-ink3)}
+.comp-head .spec{font-family:var(--mono);font-size:10.5px;color:var(--p-ink3);margin-top:9px;line-height:1.6}
+@media (max-width:900px){ .comp{grid-template-columns:1fr;gap:16px} }
+
+.states{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-start}
+.st{display:flex;flex-direction:column;gap:8px;min-width:0}
+.st > .st-label{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--p-ink3);
+}
+.st.w200{width:200px}
+.st.w240{width:240px}
+.na{font-size:12px;color:var(--muted);font-style:italic;padding-top:12px}
+
+/* ---------- botões ---------- */
+.btn{
+  height:44px;border-radius:12px;border:0;cursor:pointer;padding:0 18px;
+  font-family:var(--font);font-size:15px;font-weight:600;letter-spacing:-.01em;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  transition:filter .14s,transform .1s,background .15s,color .15s,border-color .15s;
+}
+.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.secondary{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.secondary:hover{background:var(--surface)}
+.btn.destructive{background:var(--danger);color:var(--danger-ink)}
+.btn.destructive.outline{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px rgba(242,134,124,.45)}
+.btn.ghost{background:transparent;color:var(--ink2);padding:0 10px}
+.btn.ghost:hover{background:var(--surface);color:var(--ink)}
+.btn.block{width:100%}
+
+.btn.is-focus{outline:2px solid var(--brand);outline-offset:3px}
+.btn.secondary.is-focus,.btn.ghost.is-focus{outline-color:var(--brand)}
+.btn.is-pressed{filter:brightness(.88);transform:scale(.985)}
+.btn.is-disabled{background:var(--surface-3);color:var(--muted);cursor:not-allowed;box-shadow:none}
+.btn.destructive.is-disabled{background:var(--surface-3);color:var(--muted)}
+.btn.is-loading{pointer-events:none}
+.btn.is-error{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.spinner{
+  width:16px;height:16px;border-radius:50%;flex:none;
+  border:2px solid rgba(19,16,16,.28);border-top-color:var(--brand-ink);
+  animation:spin .8s linear infinite;
+}
+.spinner.light{border-color:rgba(244,237,231,.18);border-top-color:var(--brand)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-msg{font-size:11.5px;color:var(--danger);line-height:1.4;margin-top:7px}
+
+/* ---------- campos ---------- */
+.fieldwrap{display:flex;flex-direction:column;gap:0}
+.flabel{font-size:12px;font-weight:550;color:var(--ink2);margin-bottom:7px;letter-spacing:-.005em}
+.input{
+  background:var(--surface);border-radius:12px;padding:11px 13px;min-height:44px;
+  font-size:15.5px;line-height:1.4;color:var(--ink);letter-spacing:-.01em;
+  display:flex;align-items:center;
+  box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .15s,background .15s;
+}
+.input.multiline{min-height:84px;align-items:flex-start;padding-top:11px}
+.input .ph{color:var(--ink3)}
+.input.is-focus{box-shadow:inset 0 0 0 1.5px var(--brand);background:var(--paper)}
+.input.is-disabled{background:var(--surface-2);color:var(--muted)}
+.input.is-error{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.input.is-error.is-focus{box-shadow:inset 0 0 0 1.5px var(--danger)}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--brand);vertical-align:-3px;margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:7px;line-height:1.45}
+.hint.warn{color:var(--warn)}
+
+/* ---------- switch ---------- */
+.switch{
+  width:51px;height:31px;border-radius:16px;background:var(--switch-off);flex:none;
+  position:relative;transition:background .2s ease;border:0;cursor:pointer;padding:0;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#F4EDE7;box-shadow:0 2px 5px rgba(0,0,0,.5);
+  transition:transform .2s cubic-bezier(.32,.72,0,1);
+}
+.switch.on{background:var(--brand)}
+.switch.on::after{transform:translateX(20px);background:#131010}
+.switch.sm{width:44px;height:27px;border-radius:14px}
+.switch.sm::after{width:23px;height:23px}
+.switch.sm.on::after{transform:translateX(17px)}
+.switch.is-focus{outline:2px solid var(--brand);outline-offset:3px}
+.switch.is-pressed::after{transform:scale(.94)}
+.switch.on.is-pressed::after{transform:translateX(19px) scale(.94)}
+.switch.is-disabled{background:var(--surface-3);cursor:not-allowed}
+.switch.is-disabled::after{background:var(--muted);box-shadow:none}
+.switch.is-disabled.on{background:rgba(232,131,90,.35)}
+
+/* ---------- segmentado ---------- */
+.segmented{display:inline-flex;background:var(--surface);border-radius:11px;padding:4px;gap:2px;max-width:100%}
+.segmented button{
+  border:0;background:none;font-family:var(--font);font-size:13px;font-weight:550;color:var(--ink2);
+  height:36px;min-width:52px;padding:0 11px;border-radius:8px;cursor:pointer;letter-spacing:-.01em;
+  transition:background .16s,color .16s,box-shadow .16s;white-space:nowrap;
+}
+.segmented button.active{background:var(--surface-3);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(255,255,255,.06)}
+.segmented button.is-focus{outline:2px solid var(--brand);outline-offset:1px}
+.segmented button.is-pressed{background:var(--surface-3);color:var(--ink);opacity:.75}
+.segmented button:disabled{color:var(--muted);cursor:not-allowed}
+.segmented.monoed button{font-family:var(--mono);font-size:12px;letter-spacing:.02em;min-width:46px}
+.segmented.loading button{color:var(--muted)}
+
+/* ---------- slider ---------- */
+.slider-row{padding:12px 0 14px}
+.slider-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.slider-top .sl{font-size:14.5px;color:var(--ink);letter-spacing:-.01em}
+.slider-val{
+  font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--surface);
+  border-radius:7px;padding:4px 8px;min-width:56px;text-align:center;letter-spacing:0;
+  box-shadow:inset 0 0 0 1px transparent;
+}
+.slider-val .u{color:var(--ink3);font-size:10.5px;margin-left:2px}
+.slider-val.is-focus{box-shadow:inset 0 0 0 1.5px var(--brand)}
+.slider-val.is-disabled{color:var(--muted)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;border-radius:2px;
+  background:linear-gradient(to right,var(--brand) 0 var(--pct,50%),var(--line) var(--pct,50%) 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#F4EDE7;
+  margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,.6),0 0 0 .5px rgba(0,0,0,.3);
+  transition:transform .12s;
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:focus-visible{outline:0}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(232,131,90,.35),0 1px 4px rgba(0,0,0,.6)}
+input[type=range].disabled{pointer-events:none}
+input[type=range].disabled::-webkit-slider-runnable-track{background:var(--surface-3)}
+input[type=range].disabled::-webkit-slider-thumb{background:var(--muted);box-shadow:none}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--brand)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#F4EDE7}
+
+/* ---------- chips ---------- */
+.chip{
+  height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);
+  background:none;color:var(--ink2);font-family:var(--font);font-size:13px;font-weight:500;
+  letter-spacing:-.01em;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;
+  transition:background .15s,color .15s,border-color .15s;position:relative;
+}
+.chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:550}
+.chip.is-focus{outline:2px solid var(--brand);outline-offset:3px}
+.chip.is-pressed{background:var(--surface-3);color:var(--ink);border-color:var(--surface-3)}
+.chip.is-disabled{border-color:var(--surface-3);color:var(--muted);cursor:not-allowed}
+.chip.static{cursor:default;height:auto;padding:2.5px 6px;border-radius:5px;border:0;background:var(--surface);font-size:10.5px;color:var(--ink2)}
+
+/* ---------- item de lista ---------- */
+.list{border-top:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.thumb{
+  width:56px;height:56px;border-radius:10px;background:var(--surface);flex:none;
+  display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.thumb svg{width:17px;height:17px;stroke:var(--ink3);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.thumb.empty{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.item .txt{flex:1;min-width:0}
+.item .cap{
+  font-size:13.5px;line-height:1.34;color:var(--ink);letter-spacing:-.008em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.item .meta{display:flex;align-items:center;gap:7px;margin-top:5px;overflow:hidden}
+.usage{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.usage.fresh{color:var(--brand);font-weight:600}
+.usage .dt{width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+.usage .num{font-family:var(--mono);font-size:10.5px}
+.quick{
+  width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;
+  border-radius:12px;color:var(--ink3);cursor:pointer;transition:background .14s,color .14s;
+}
+.quick svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quick.is-focus{outline:2px solid var(--brand);outline-offset:-2px}
+.quick.is-pressed{background:var(--brand-soft);color:var(--brand)}
+.quick.is-disabled{color:var(--muted);cursor:not-allowed}
+
+/* ---------- seção ---------- */
+.sechead{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:22px 0 8px;
+}
+.sechead .t{font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.02em}
+.sechead .m{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.02em}
+
+/* ---------- toast ---------- */
+.toast{
+  display:inline-flex;align-items:center;gap:10px;background:var(--surface-3);
+  border-radius:999px;padding:11px 18px 11px 15px;box-shadow:var(--shadow-float);
+  color:var(--ink);font-size:13.5px;font-weight:550;letter-spacing:-.01em;
+  box-shadow:0 0 0 .5px rgba(255,255,255,.07), var(--shadow-float);
+}
+.toast svg{width:16px;height:16px;stroke:var(--success);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- vazio ---------- */
+.empty{padding:44px 28px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty .mark{width:44px;height:44px;margin-bottom:20px;position:relative;opacity:.5}
+.empty .mark::before,.empty .mark::after{content:"";position:absolute;background:var(--brand)}
+.empty .mark::before{left:0;top:0;width:1px;height:44px}
+.empty .mark::after{left:0;top:0;width:44px;height:1px}
+.empty h4{margin:0 0 8px;font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.empty p{margin:0 0 22px;font-size:14px;line-height:1.5;color:var(--ink3);max-width:250px}
+
+/* ============================================================
+   7. MOLDURA DE CELULAR
+   ============================================================ */
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:64px 40px;justify-items:center;align-items:start;margin-top:8px}
+.frame{width:100%;display:flex;flex-direction:column;align-items:center}
+.scaler{position:relative}
+.phone{
+  position:absolute;top:0;left:0;transform-origin:top left;
+  width:390px;height:844px;border-radius:56px;background:#050404;
+  box-shadow:
+    0 0 0 1.5px rgba(210,190,175,.22),
+    0 0 0 8px #141110,
+    0 0 0 9.5px rgba(210,190,175,.1),
+    0 44px 90px -34px rgba(0,0,0,.95);
+}
+.screen{
+  position:absolute;inset:0;border-radius:56px;overflow:hidden;background:var(--paper);
+  color:var(--ink);font-family:var(--font);
+}
+.caption{max-width:390px;margin-top:36px;width:100%}
+.caption h3{font-size:16.5px;letter-spacing:-.02em;font-weight:650;margin:0 0 4px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.caption h3 .tag{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--p-ink3);
+  border:1px solid var(--panel-line);border-radius:4px;padding:2px 6px;font-weight:400;
+  text-transform:uppercase;
+}
+.caption ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.caption li{font-size:12.5px;line-height:1.5;color:var(--p-ink2);padding-left:15px;position:relative}
+.caption li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--brand);opacity:.6}
+.caption li b{color:var(--p-ink);font-weight:600}
+
+/* ============================================================
+   8. APP — estrutura
+   ============================================================ */
+.app{position:absolute;inset:0;display:flex;flex-direction:column}
+.statusbar{
+  height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px 0 32px;color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;
+}
+.statusbar .sb-icons{display:flex;align-items:center;gap:5px}
+.statusbar svg{display:block;fill:currentColor}
+.topbar{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px;gap:8px}
+.topbar h1{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.topbar .left{display:flex;align-items:center;gap:4px;min-width:0}
+.topbar .kicker2{font-size:15px;color:var(--ink2);letter-spacing:-.01em}
+.iconbtn{
+  width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;
+  border-radius:12px;color:var(--ink2);cursor:pointer;transition:background .14s,color .14s;
+}
+.iconbtn:hover{background:var(--surface)}
+.iconbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn.sm svg{width:19px;height:19px}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.scroll::-webkit-scrollbar{display:none}
+.group{padding:4px 20px 0}
+.spacer{height:28px}
+.spacer-lg{height:56px}
+
+/* tab bar */
+.tabbar{flex:none;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:6px 0 30px}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+  cursor:pointer;padding:4px 0;color:var(--ink3);font-family:var(--font);font-size:10.5px;
+  font-weight:500;letter-spacing:-.005em;min-height:44px;justify-content:center;
+}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--brand);font-weight:600}
+
+/* action bar */
+.actionbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.actionbar.double{flex-direction:column;align-items:stretch;gap:8px}
+.actionbar .two{display:flex;gap:10px}
+.quality{
+  height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 14px;
+  background:var(--surface);border:1px solid transparent;border-radius:12px;cursor:pointer;
+  font-family:var(--mono);font-size:12.5px;color:var(--ink);letter-spacing:.01em;
+}
+.quality svg{width:13px;height:13px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{
+  flex:1;height:48px;border-radius:12px;border:0;cursor:pointer;
+  background:var(--brand);color:var(--brand-ink);
+  font-family:var(--font);font-size:15.5px;font-weight:600;letter-spacing:-.01em;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary.disabled{background:var(--surface-3);color:var(--muted)}
+.btn-primary.loading{background:var(--brand);color:var(--brand-ink)}
+.btn-secondary-bar{
+  height:48px;border-radius:12px;border:0;padding:0 18px;background:transparent;color:var(--ink);
+  font-family:var(--font);font-size:15px;font-weight:550;letter-spacing:-.01em;cursor:pointer;
+  box-shadow:inset 0 0 0 1px var(--line-strong);
+}
+
+/* checkbox de versão / listas de ajuste */
+.row-inline{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line)}
+.row-inline:last-child{border-bottom:0}
+.field-label{font-size:13px;font-weight:550;color:var(--ink2);letter-spacing:-.005em}
+.field{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field > .field-label{display:block;margin-bottom:9px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}
+.switch-row:last-child{border-bottom:0}
+.switch-row .lbl{font-size:14.5px;letter-spacing:-.01em;color:var(--ink)}
+.switch-row.disabled .lbl{color:var(--muted)}
+.collapse{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;
+  border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;
+  cursor:pointer;font-family:var(--font);padding:0;text-align:left;
+}
+.collapse .c-left{display:flex;align-items:baseline;gap:10px;min-width:0}
+.collapse .c-title{font-size:14.5px;font-weight:550;color:var(--ink);letter-spacing:-.01em}
+.collapse .c-count{font-family:var(--mono);font-size:10px;color:var(--brand);background:var(--brand-soft);border-radius:5px;padding:3px 6px;white-space:nowrap}
+.collapse svg{width:18px;height:18px;stroke:var(--ink3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* link row / action row */
+.linkrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:44px;color:var(--ink)}
+.linkrow .dom{font-size:14px;letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkrow .dom .path{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-left:6px}
+.linkrow svg{width:17px;height:17px;stroke:var(--ink3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.action-row{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0;background:none;
+  border:0;border-top:1px solid var(--line);cursor:pointer;font-family:var(--font);font-size:14.5px;
+  color:var(--ink);letter-spacing:-.01em;text-align:left;
+}
+.action-row svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.action-row .chev{margin-left:auto;stroke:var(--ink3);width:17px}
+.action-row.danger{color:var(--danger)}
+.action-row.danger svg{stroke:var(--danger)}
+
+/* banner */
+.banner{
+  display:flex;align-items:center;gap:9px;margin:0 20px 4px;padding:9px 12px;border-radius:10px;
+  background:var(--surface);font-size:12px;color:var(--ink2);letter-spacing:-.005em;line-height:1.35;
+}
+.banner .dotstatus{width:6px;height:6px;border-radius:50%;background:var(--warn);flex:none}
+.banner b{color:var(--ink);font-weight:600}
+
+/* folha modal */
+.backdrop{position:absolute;inset:0;background:rgba(5,4,4,.62)}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:var(--surface);
+  border-radius:22px 22px 0 0;box-shadow:var(--shadow-sheet);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sheet .handle{width:36px;height:5px;border-radius:3px;background:var(--line-strong);margin:9px auto 0;flex:none}
+.sheet .sheet-head{padding:14px 20px 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sheet .sheet-head h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.02em}
+.sheet .sheet-head .x{font-size:14px;color:var(--ink2)}
+.sheet-body{padding:6px 20px 0;overflow-y:auto;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
+.sheet .actionbar{border-top:1px solid var(--line);background:var(--surface)}
+.sheet .btn-primary{background:var(--brand);color:var(--brand-ink)}
+
+/* diálogo */
+.dialog{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:288px;
+  background:var(--surface-3);border-radius:18px;box-shadow:var(--shadow-dialog);overflow:hidden;
+}
+.dialog .d-body{padding:22px 22px 18px;text-align:center}
+.dialog h2{margin:0 0 6px;font-size:16.5px;font-weight:650;letter-spacing:-.02em}
+.dialog p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.dialog .d-actions{border-top:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column}
+.dialog .d-actions button{
+  height:46px;border:0;background:none;font-family:var(--font);font-size:15px;font-weight:550;
+  color:var(--ink);cursor:pointer;border-bottom:1px solid rgba(255,255,255,.07);
+}
+.dialog .d-actions button:last-child{border-bottom:0}
+.dialog .d-actions button.strong{font-weight:600}
+.dialog .d-actions button.danger{color:var(--danger);font-weight:600}
+
+/* menu de ação */
+.menu-sheet{
+  position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;
+}
+.menu-card{background:var(--surface-3);border-radius:16px;overflow:hidden;backdrop-filter:blur(20px)}
+.menu-card .m-title{padding:14px 18px 11px;font-size:12px;color:var(--ink3);text-align:center;border-bottom:1px solid rgba(255,255,255,.07);letter-spacing:-.005em}
+.menu-item{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 18px;border:0;
+  background:none;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;text-align:left;
+  font-family:var(--font);color:var(--ink);
+}
+.menu-item:last-child{border-bottom:0}
+.menu-item .mi-l{flex:1;min-width:0}
+.menu-item .mi-t{font-size:15px;letter-spacing:-.01em;font-weight:500}
+.menu-item .mi-s{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:2px}
+.menu-item svg{width:19px;height:19px;stroke:var(--brand);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:0}
+.menu-item.sel svg{opacity:1}
+.menu-cancel{
+  height:54px;border-radius:16px;border:0;background:var(--surface-3);color:var(--ink);
+  font-family:var(--font);font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;
+  box-shadow:0 0 0 .5px rgba(255,255,255,.07);
+}
+
+/* palco 9:16 */
+.stage-wrap{display:flex;justify-content:center;padding:14px 0 8px}
+.stage{
+  width:200px;height:356px;border-radius:10px;position:relative;overflow:hidden;
+  background:#231D1A;
+  box-shadow:0 0 0 1px var(--line), 0 10px 30px -10px rgba(0,0,0,.8);
+}
+.stage.checker{
+  background:
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    var(--check-2);
+  background-size:14px 14px;background-position:0 0,7px 7px;
+}
+.stage .seal-float{
+  position:absolute;left:18px;bottom:112px;height:34px;border-radius:999px;
+  background:#FFFFFF;color:#14100E;display:inline-flex;align-items:center;gap:7px;
+  padding:0 12px 0 5px;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:11px;font-weight:600;
+}
+.stage .seal-float .lg{width:24px;height:24px;border-radius:50%;background:#D9C2A8;color:#4A3728;display:grid;place-items:center;font-size:8px;font-weight:700}
+.stage .seal-float .vf{width:12px;height:12px}
+.seg-palco{display:flex;justify-content:center;gap:8px;padding:2px 0 10px}
+
+/* prévia cartão */
+.docked{
+  height:0;overflow:hidden;flex:none;background:var(--paper);
+  border-bottom:1px solid transparent;align-items:center;gap:12px;padding:0 20px;
+  display:flex;transition:height .22s ease,border-color .22s ease;
+}
+.docked.show{height:52px;border-bottom-color:var(--line)}
+.preview{
+  position:relative;padding:18px 20px 12px;
+  background:
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    var(--check-2);
+  background-size:14px 14px;background-position:0 0,7px 7px;
+  border-bottom:1px solid var(--line);
+}
+.preview-canvas{position:relative;width:268px;margin:0 auto}
+.crop{position:absolute;width:13px;height:13px;border:0;pointer-events:none}
+.crop.tl{top:-7px;left:-7px;border-left:1px solid var(--brand);border-top:1px solid var(--brand);opacity:.55}
+.crop.tr{top:-7px;right:-7px;border-right:1px solid var(--brand);border-top:1px solid var(--brand);opacity:.55}
+.crop.bl{bottom:-7px;left:-7px;border-left:1px solid var(--brand);border-bottom:1px solid var(--brand);opacity:.55}
+.crop.br{bottom:-7px;right:-7px;border-right:1px solid var(--brand);border-bottom:1px solid var(--brand);opacity:.55}
+.card-mock{
+  width:268px;background:#FFFFFF;color:#14100E;border-radius:11px;
+  box-shadow:0 1px 2px rgba(0,0,0,.5),0 14px 34px -12px rgba(0,0,0,.8);
+  padding:20px 18px 22px;display:flex;flex-direction:column;
+}
+.card-mock .avatar{width:38px;height:38px;border-radius:50%;background:#D9C2A8;color:#4A3728;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.card-mock .name{font-size:14.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
+.card-mock .name svg{width:13px;height:13px;flex:none}
+.card-mock .handle{font-size:10.5px;color:#6B625C}
+.card-mock .body{font-size:10.5px;line-height:1.5;color:#14100E;margin-top:14px}
+.card-mock.v02 .head{display:flex;align-items:center;gap:9px;width:100%}
+.card-mock.v02 .avatar{width:30px;height:30px;font-size:10px}
+.card-mock.v02 .name{font-size:13px}
+.readout{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:0 2px;font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.readout .r-left{display:flex;align-items:center;gap:7px}
+.readout .r-dot{width:4px;height:4px;border-radius:50%;background:var(--brand);opacity:.8}
+
+/* prévia do selo */
+.seal-preview{
+  padding:26px 20px;display:grid;place-items:center;
+  background:
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    linear-gradient(45deg,var(--check) 25%,transparent 25%,transparent 75%,var(--check) 75%),
+    var(--check-2);
+  background-size:14px 14px;background-position:0 0,7px 7px;
+  border-bottom:1px solid var(--line);
+}
+.pill{
+  display:inline-flex;align-items:center;gap:9px;height:52px;border-radius:999px;
+  padding:0 18px 0 8px;background:#fff;color:#14100E;box-shadow:0 6px 20px rgba(0,0,0,.35);
+  font-size:15px;font-weight:600;letter-spacing:-.01em;
+}
+.pill .lg{width:36px;height:36px;border-radius:50%;background:#D9C2A8;color:#4A3728;display:grid;place-items:center;font-size:11px;font-weight:700}
+.pill .hd{font-weight:400;color:#6B625C;font-size:12.5px}
+.pill.dark{background:#14100E;color:#FFFDFB;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.pill.dark .hd{color:#A69C96}
+.pill.blue{background:#0095F6;color:#fff}
+.pill.blue .hd{color:rgba(255,255,255,.82)}
+.vf{width:15px;height:15px;flex:none}
+
+/* acervo */
+.hero{padding:6px 20px 20px}
+.hero-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.hero-num{font-size:52px;line-height:.92;font-weight:700;letter-spacing:-.045em;color:var(--brand);font-variant-numeric:tabular-nums}
+.hero-labels{text-align:right;padding-bottom:4px}
+.hero-labels .l1{font-size:14px;font-weight:550;color:var(--ink);letter-spacing:-.01em;display:block}
+.hero-labels .l2{font-family:var(--mono);font-size:10.5px;color:var(--ink3);display:block;margin-top:3px}
+.search{margin:0 20px;height:44px;background:var(--surface);border-radius:12px;display:flex;align-items:center;gap:9px;padding:0 12px}
+.search svg{width:17px;height:17px;stroke:var(--ink3);fill:none;stroke-width:1.9;stroke-linecap:round;flex:none}
+.search span{font-size:14.5px;color:var(--ink3);letter-spacing:-.01em}
+.filters{display:flex;gap:8px;padding:14px 20px 12px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.listarea{padding:0;border-top:1px solid var(--line)}
+.listarea .item{padding:11px 20px}
+.fab{
+  position:absolute;right:20px;bottom:96px;height:50px;border-radius:999px;border:0;cursor:pointer;
+  background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow-float);
+  display:inline-flex;align-items:center;gap:7px;padding:0 20px 0 17px;
+  font-family:var(--font);font-size:14px;font-weight:600;letter-spacing:-.01em;z-index:5;
+}
+.fab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round}
+
+/* ideia */
+.big-thumb{
+  margin:4px 20px 0;height:196px;border-radius:14px;background:var(--surface);
+  position:relative;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.big-thumb .play{width:52px;height:52px;border-radius:50%;background:rgba(19,16,16,.72);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.big-thumb .play svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linejoin:round;margin-left:2px}
+.big-thumb .swap{
+  position:absolute;right:10px;bottom:10px;height:36px;border-radius:999px;border:0;cursor:pointer;
+  background:rgba(19,16,16,.86);color:var(--ink);padding:0 14px;font-family:var(--font);
+  font-size:12px;font-weight:550;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12);
+}
+.big-thumb .swap svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.editable{margin:0 20px;padding:12px 0 4px;font-size:15px;line-height:1.52;color:var(--ink);letter-spacing:-.008em}
+.chiprow{display:flex;gap:8px;padding:12px 20px 4px;flex-wrap:wrap}
+.timeline{padding:4px 20px 0}
+.use{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.use:last-child{border-bottom:0}
+.use .date{font-family:var(--mono);font-size:10.5px;color:var(--ink3);width:46px;flex:none;padding-top:3px}
+.use .body2{flex:1;min-width:0}
+.use .note{font-size:13.5px;line-height:1.42;color:var(--ink);letter-spacing:-.008em}
+.use .sub{font-size:11px;color:var(--ink3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.use .badge{font-size:9.5px;color:var(--ink2);background:var(--surface);border-radius:4px;padding:2px 5px}
+.section-label{
+  font-size:11.5px;font-weight:600;color:var(--ink3);letter-spacing:.02em;
+  padding:24px 20px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+}
+.section-label .mono{font-family:var(--mono);font-size:10px;font-weight:400;color:var(--ink3)}
+
+/* ajustes */
+.set-list{background:var(--paper);padding:0 20px}
+.set-row{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.set-row .sl{font-size:14.5px;color:var(--ink);letter-spacing:-.01em;flex:1;min-width:0}
+.set-row .sv{font-size:13.5px;color:var(--ink3);font-family:var(--mono);font-size:11.5px}
+.set-row svg{width:17px;height:17px;stroke:var(--ink3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.preset{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.preset:last-child{border-bottom:0}
+.preset .p-t{flex:1;min-width:0}
+.preset .p-n{font-size:14px;color:var(--ink);letter-spacing:-.01em}
+.preset .p-d{font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:2px}
+.preset .p-a{display:flex;gap:4px}
+.mini-btn{
+  height:34px;padding:0 12px;border-radius:9px;border:0;background:var(--surface);color:var(--ink);
+  font-family:var(--font);font-size:12.5px;font-weight:550;cursor:pointer;letter-spacing:-.01em;
+}
+.mini-btn.icon{width:34px;padding:0;display:grid;place-items:center}
+.mini-btn.icon svg{width:16px;height:16px;stroke:var(--ink3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* estados extra */
+.skeleton{background:linear-gradient(90deg,var(--surface) 25%,var(--surface-3) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:6px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.progress{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;width:62%;background:var(--brand);border-radius:2px}
+
+/* rodapé */
+.footer{margin-top:88px;padding:32px;border:1px solid var(--panel-line);border-radius:16px;background:var(--panel)}
+.footer h3{margin:0 0 10px;font-size:18px;letter-spacing:-.02em;font-weight:650}
+.footer p{margin:0 0 20px;font-size:14px;color:var(--p-ink2);max-width:640px;line-height:1.55}
+.cov{width:100%;border-collapse:collapse;font-size:13px}
+.cov th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--p-ink3);font-weight:500;padding:0 12px 9px 0;border-bottom:1px solid var(--panel-line)}
+.cov td{padding:9px 12px 9px 0;border-bottom:1px solid var(--panel-line);color:var(--p-ink2)}
+.cov tr:last-child td{border-bottom:0}
+.cov td b{color:var(--p-ink);font-weight:550}
+.cov .ok{color:var(--success);font-family:var(--mono);font-size:11px}
+.cov .num{font-family:var(--mono);font-size:11px;color:var(--p-ink3)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  .skeleton{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site">
+    <span class="kicker">Hits Forró Studio · design system</span>
+    <h1>Uma bancada, não um painel.</h1>
+    <p class="lede">O app existe para produzir um PNG e sair da frente. Toda decisão aqui serve a isso: a peça é a única coisa branca na tela, o acento é barro (nunca o azul do selo), e a hierarquia é feita de <b>tipografia e espaço</b> — não de bordas, sombras ou cartões empilhados.</p>
+    <div class="meta-row">
+      <div>base <b>390 × 844</b></div>
+      <div>adapta <b>360 → 430</b></div>
+      <div>toque mínimo <b>44 × 44</b></div>
+      <div>contraste <b>WCAG 2.2 AA</b></div>
+      <div>tema <b>escuro</b></div>
+      <div>telas <b>14</b></div>
+    </div>
+    <nav class="index">
+      <a href="#principios">00 Princípios</a>
+      <a href="#tokens">01 Tokens</a>
+      <a href="#componentes">02 Componentes</a>
+      <a href="#padroes">03 Padrões mobile</a>
+      <a href="#estados">04 Estados de tela</a>
+      <a href="#telas">05 Telas</a>
+      <a href="#cobertura">06 Cobertura</a>
+    </nav>
+  </header>
+
+  <!-- ==================== 00 ==================== -->
+  <section class="section" id="principios">
+    <div class="section-head"><span class="section-num">00</span><h2>Princípios</h2></div>
+    <p class="sub">Cinco regras curtas. Se uma tela violar uma delas, a tela está errada — não a regra.</p>
+    <div class="principles">
+      <div><span class="n">01</span><h3>A peça é o herói</h3><p>O que o app produz é a única coisa branca, a única com sombra real e a única que nunca muda de cor. A interface é <b>fundo neutro</b>.</p></div>
+      <div><span class="n">02</span><h3>Uma ação por tela</h3><p>Preenchimento em barro é exclusivo da ação primária. Se duas coisas têm a cor da marca, uma delas está errada.</p></div>
+      <div><span class="n">03</span><h3>Espaço no lugar de ornamento</h3><p>Sem gradiente, sem card dentro de card, sem badges sem função. A separação vem de <b>réguas de 1 px</b> e de ar.</p></div>
+      <div><span class="n">04</span><h3>Número é assunto</h3><p>Medida, data e resolução aparecem em mono. O resto é SF Pro. A fonte do app é a mesma do PNG.</p></div>
+      <div><span class="n">05</span><h3>Offline é o estado normal</h3><p>Nada depende de rede. Sem conexão não é erro — é uma nota discreta de uma linha, não um bloqueio.</p></div>
+    </div>
+  </section>
+
+  <!-- ==================== 01 ==================== -->
+  <section class="section" id="tokens">
+    <div class="section-head"><span class="section-num">01</span><h2>Tokens</h2></div>
+    <p class="sub">Contraste medido, não estimado. Todo par texto/fundo abaixo passa em AA — os números ao lado são a razão real.</p>
+
+    <div class="tok">
+      <div class="tok-card">
+        <h3>Cor <em>escuro</em></h3>
+        <div class="sw-grid">
+          <div class="sw-item"><div class="sw-chip" style="background:#131010"></div><div class="lbl"><b>papel</b><span>#131010</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#1C1817"></div><div class="lbl"><b>superfície</b><span>#1C1817</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#241F1D"></div><div class="lbl"><b>elevada</b><span>#241F1D</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#F4EDE7"></div><div class="lbl"><b>tinta</b><span>#F4EDE7</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#B8ADA5"></div><div class="lbl"><b>tinta 2</b><span>#B8ADA5</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#93877F"></div><div class="lbl"><b>tinta 3</b><span>#93877F</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#E8835A"></div><div class="lbl"><b>barro</b><span>#E8835A</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#F2867C"></div><div class="lbl"><b>destrutivo</b><span>#F2867C</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#5FC79B"></div><div class="lbl"><b>sucesso</b><span>#5FC79B</span></div></div>
+          <div class="sw-item"><div class="sw-chip" style="background:#0095F6"></div><div class="lbl"><b>saída</b><span>#0095F6</span></div></div>
+        </div>
+        <p class="sw-note"><b>Azul é da saída, não da interface.</b> #0095F6 só existe dentro do PNG exportado. O acento do app é barro.</p>
+      </div>
+
+      <div class="tok-card">
+        <h3>Contraste medido</h3>
+        <table class="mini-table">
+          <tr><th>Par</th><th>Razão</th></tr>
+          <tr><td>tinta sobre papel</td><td class="mono">16,33</td></tr>
+          <tr><td>tinta 2 sobre papel</td><td class="mono">8,62</td></tr>
+          <tr><td>tinta 3 sobre papel</td><td class="mono">5,42</td></tr>
+          <tr><td>barro sobre papel</td><td class="mono">7,05</td></tr>
+          <tr><td>papel sobre barro <b>(botão)</b></td><td class="mono">7,05</td></tr>
+          <tr><td>borda de campo</td><td class="mono">3,74</td></tr>
+          <tr><td>destrutivo sobre papel</td><td class="mono">7,64</td></tr>
+          <tr><td>sucesso sobre papel</td><td class="mono">9,13</td></tr>
+        </table>
+      </div>
+
+      <div class="tok-card">
+        <h3>Tipografia <em>SF Pro + mono</em></h3>
+        <div class="typey">
+          <div class="t-row"><span class="t-sample" style="font-size:44px;font-weight:700;letter-spacing:-.045em">12</span><span class="t-meta">52 · 700</span></div>
+          <div class="t-row"><span class="t-sample" style="font-size:19px;font-weight:650;letter-spacing:-.025em">Acervo</span><span class="t-meta">17 · 650</span></div>
+          <div class="t-row"><span class="t-sample" style="font-size:15px;font-weight:550">Ajuste fino</span><span class="t-meta">14,5 · 550</span></div>
+          <div class="t-row"><span class="t-sample" style="font-size:14.5px">Registrar uso hoje</span><span class="t-meta">14,5 · 400</span></div>
+          <div class="t-row"><span class="t-sample" style="font-family:var(--mono);font-size:11.5px;letter-spacing:.02em">1080 × 1350 px</span><span class="t-meta">mono 11 · 400</span></div>
+        </div>
+        <p class="sw-note">Entrelinha 1,4 no texto corrido; 1,1 em título grande. Tracking negativo só acima de 17 px.</p>
+      </div>
+
+      <div class="tok-card">
+        <h3>Espaçamento <em>base 4</em></h3>
+        <div class="scale-bars">
+          <i style="width:4px;height:4px"></i><i style="width:8px;height:8px"></i><i style="width:12px;height:12px"></i>
+          <i style="width:16px;height:16px"></i><i style="width:20px;height:20px"></i><i style="width:24px;height:24px"></i>
+          <i style="width:32px;height:32px"></i><i style="width:40px;height:40px"></i><i style="width:56px;height:56px"></i>
+        </div>
+        <table class="mini-table">
+          <tr><td>margem lateral da tela</td><td class="mono">20</td></tr>
+          <tr><td>entre blocos de conteúdo</td><td class="mono">24–32</td></tr>
+          <tr><td>entre título e conteúdo</td><td class="mono">9–12</td></tr>
+          <tr><td>altura de linha de lista</td><td class="mono">52–64</td></tr>
+        </table>
+      </div>
+
+      <div class="tok-card">
+        <h3>Raio · elevação · ícone</h3>
+        <table class="mini-table">
+          <tr><th>Raio</th><th></th></tr>
+          <tr><td>tag, chip estático</td><td class="mono">5</td></tr>
+          <tr><td>segmento, campo, botão</td><td class="mono">8 · 12</td></tr>
+          <tr><td>miniatura, folha</td><td class="mono">10 · 22</td></tr>
+          <tr><td>pílula, moldura</td><td class="mono">999 · 56</td></tr>
+        </table>
+        <p class="sw-note" style="margin-top:14px"><b>Elevação no escuro é luz, não sombra.</b> Superfície mais clara indica plano mais alto: papel 13 → superfície 1C → elevada 24. Sombra real só em folha modal, diálogo, botão flutuante e na peça exportada.</p>
+        <p class="sw-note"><b>Ícones</b> grade 24, traço 1,65, ponta redonda, 19 em contexto denso. Alvo sempre 44.</p>
+      </div>
+
+      <div class="tok-card">
+        <h3>Movimento</h3>
+        <table class="mini-table">
+          <tr><th>Uso</th><th>Duração</th></tr>
+          <tr><td>toque (escala, brilho)</td><td class="mono">100–120 ms</td></tr>
+          <tr><td>troca de estado, switch</td><td class="mono">200 ms</td></tr>
+          <tr><td>folha modal sobe</td><td class="mono">320 ms</td></tr>
+          <tr><td>prévia fixa ao rolar</td><td class="mono">220 ms</td></tr>
+        </table>
+        <p class="sw-note">Curva padrão <span style="font-family:var(--mono)">cubic-bezier(.32,.72,0,1)</span> — a mesma da folha do iOS. Com <b>reduzir movimento</b> ligado no sistema, tudo cai para corte seco.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 02 ==================== -->
+  <section class="section" id="componentes">
+    <div class="section-head"><span class="section-num">02</span><h2>Componentes</h2></div>
+    <p class="sub">Cada um com os estados que existem de verdade no produto. Onde um estado não se aplica, está escrito — inventar estado que o app nunca mostra é ruído.</p>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Botão primário</h3><p>Ação única da tela. Barro preenchido, texto escuro, 48 de altura.</p><div class="spec">48 · raio 12 · 15,5/600<br>uma ocorrência por tela</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><button class="btn primary">Salvar PNG</button></div>
+        <div class="st"><span class="st-label">foco</span><button class="btn primary is-focus">Salvar PNG</button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="btn primary is-pressed">Salvar PNG</button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="btn primary is-disabled">Salvar PNG</button></div>
+        <div class="st"><span class="st-label">carregando</span><button class="btn primary is-loading"><span class="spinner"></span>Gerando…</button></div>
+        <div class="st"><span class="st-label">erro</span><button class="btn primary is-error">Tentar de novo</button></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Botão secundário</h3><p>Alternativa à ação primária. Contorno, nunca preenchimento.</p><div class="spec">48 · raio 12 · contorno 1 px</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><button class="btn secondary">Cancelar</button></div>
+        <div class="st"><span class="st-label">foco</span><button class="btn secondary is-focus">Cancelar</button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="btn secondary is-pressed">Cancelar</button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="btn secondary is-disabled">Cancelar</button></div>
+        <div class="st"><span class="st-label">carregando</span><button class="btn secondary is-loading"><span class="spinner light"></span>Verificando…</button></div>
+        <div class="st"><span class="st-label">erro</span><span class="na">não existe — erro é da tela, não do botão</span></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Botão destrutivo</h3><p>Só em confirmação. Vermelho preenchido no diálogo; como linha de texto no fim da tela.</p><div class="spec">48 · raio 12 · contraste 7,64</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><button class="btn destructive">Excluir ideia</button></div>
+        <div class="st"><span class="st-label">foco</span><button class="btn destructive is-focus">Excluir ideia</button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="btn destructive is-pressed">Excluir ideia</button></div>
+        <div class="st"><span class="st-label">contorno</span><button class="btn destructive outline">Excluir</button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="btn destructive is-disabled">Excluir ideia</button></div>
+        <div class="st"><span class="st-label">carregando</span><button class="btn destructive is-loading"><span class="spinner"></span>Excluindo…</button></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Botão fantasma e de ícone</h3><p>Ações de linha e de barra. Alvo de 44 mesmo quando o desenho tem 20.</p><div class="spec">44 × 44 · raio 12 · ícone 22/1,65</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><button class="btn ghost">Restaurar</button></div>
+        <div class="st"><span class="st-label">foco</span><button class="btn ghost is-focus">Restaurar</button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="btn ghost is-pressed">Restaurar</button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="btn ghost is-disabled">Restaurar</button></div>
+        <div class="st"><span class="st-label">ícone · padrão</span><button class="quick" style="background:var(--surface)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button></div>
+        <div class="st"><span class="st-label">ícone · foco</span><button class="quick is-focus" style="background:var(--surface)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button></div>
+        <div class="st"><span class="st-label">ícone · pressionado</span><button class="quick is-pressed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button></div>
+        <div class="st"><span class="st-label">ícone · desabilitado</span><button class="quick is-disabled"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Campo de texto</h3><p>Linha única. Sempre com rótulo acima — placeholder nunca substitui rótulo.</p><div class="spec">44 · raio 12 · 15,5/400<br>foco = anel interno de 1,5 em barro</div></div>
+      <div class="states">
+        <div class="st w200"><span class="st-label">padrão</span><div class="fieldwrap"><span class="flabel">Nome da página</span><div class="input"><span class="ph">Hits Forró</span></div></div></div>
+        <div class="st w200"><span class="st-label">foco</span><div class="fieldwrap"><span class="flabel">Nome da página</span><div class="input is-focus">Hits Forró<span class="caret"></span></div></div></div>
+        <div class="st w200"><span class="st-label">preenchido</span><div class="fieldwrap"><span class="flabel">Nome da página</span><div class="input">Hits Forró</div></div></div>
+        <div class="st w200"><span class="st-label">desabilitado</span><div class="fieldwrap"><span class="flabel">Usuário</span><div class="input is-disabled">@hitsforro</div><span class="hint">Só existe na versão 02</span></div></div>
+        <div class="st w200"><span class="st-label">carregando</span><div class="fieldwrap"><span class="flabel">Nome da página</span><div class="skeleton" style="height:44px"></div></div></div>
+        <div class="st w200"><span class="st-label">erro</span><div class="fieldwrap"><span class="flabel">Link do vídeo</span><div class="input is-error">instagram.com/re</div><span class="err-msg">Não parece um link válido</span></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Campo multilinha</h3><p>Cresce com o conteúdo, sem barra de rolagem interna. Aceita emoji.</p><div class="spec">mín. 84 · máx. 6 linhas visíveis</div></div>
+      <div class="states">
+        <div class="st w240"><span class="st-label">padrão</span><div class="fieldwrap"><span class="flabel">Texto do cartão</span><div class="input multiline"><span class="ph">Escreva o texto que vai no cartão</span></div></div></div>
+        <div class="st w240"><span class="st-label">foco · crescendo</span><div class="fieldwrap"><span class="flabel">Texto do cartão</span><div class="input multiline is-focus">Quando a sanfona chora, o salão inteiro chora junto 🪗<span class="caret"></span></div></div></div>
+        <div class="st w240"><span class="st-label">desabilitado</span><div class="fieldwrap"><span class="flabel">Texto do cartão</span><div class="input multiline is-disabled">Conteúdo bloqueado</div></div></div>
+        <div class="st w240"><span class="st-label">erro</span><div class="fieldwrap"><span class="flabel">Legenda</span><div class="input multiline is-error" style="min-height:64px">Texto</div><span class="err-msg">Acima de 2.200 caracteres o Instagram corta</span></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Campo de link</h3><p>Mostra o domínio em texto e o resto em mono. Tocar abre o Instagram.</p><div class="spec">44 · domínio 14/400 · caminho mono 11</div></div>
+      <div class="states">
+        <div class="st w240"><span class="st-label">padrão</span><div class="linkrow"><span class="dom">instagram.com<span class="path">/reel/CxK9mQ</span></span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></div></div>
+        <div class="st w240"><span class="st-label">foco</span><div class="linkrow" style="outline:2px solid var(--brand);outline-offset:3px;border-radius:6px"><span class="dom">instagram.com<span class="path">/reel/CxK9mQ</span></span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></div></div>
+        <div class="st w240"><span class="st-label">vazio</span><div class="linkrow" style="border-bottom:1px solid var(--line)"><span class="dom" style="color:var(--ink3)">Sem link de origem</span></div></div>
+        <div class="st w240"><span class="st-label">incompleto · aceito</span><div class="linkrow"><span class="dom">youtube.com<span class="path">/shorts/9f2</span></span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Alternador</h3><p>A linha inteira é o alvo. O rótulo nunca muda — o estado é a posição do pino.</p><div class="spec">51 × 31 · trilho desligado 3B3331<br>linha de 52 é o alvo real</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">desligado</span><button class="switch" role="switch" aria-checked="false" aria-label="Exemplo"></button></div>
+        <div class="st"><span class="st-label">ligado</span><button class="switch on" role="switch" aria-checked="true" aria-label="Exemplo"></button></div>
+        <div class="st"><span class="st-label">foco</span><button class="switch on is-focus" role="switch" aria-checked="true" aria-label="Exemplo"></button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="switch is-pressed" role="switch" aria-checked="false" aria-label="Exemplo"></button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="switch is-disabled" role="switch" aria-checked="false" aria-label="Exemplo"></button></div>
+        <div class="st"><span class="st-label">desab. ligado</span><button class="switch on is-disabled" role="switch" aria-checked="true" aria-label="Exemplo"></button></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Controle segmentado</h3><p>2 opções (versão, estado) ou 3 (tema, estilo do selo). O ativo sobe de plano, não ganha cor.</p><div class="spec">trilho 44 · segmento 36 · raio 11</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><div class="segmented"><button class="active">02</button><button>01</button></div></div>
+        <div class="st"><span class="st-label">3 opções</span><div class="segmented"><button class="active">Claro</button><button>Escuro</button><button>Azul</button></div></div>
+        <div class="st"><span class="st-label">foco</span><div class="segmented"><button class="active">02</button><button class="is-focus">01</button></div></div>
+        <div class="st"><span class="st-label">pressionado</span><div class="segmented"><button class="active">02</button><button class="is-pressed">01</button></div></div>
+        <div class="st"><span class="st-label">desabilitado</span><div class="segmented"><button class="active" disabled>02</button><button disabled>01</button></div></div>
+        <div class="st"><span class="st-label">carregando</span><div class="segmented loading"><button class="active" disabled>02</button><button disabled>01</button></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Controle deslizante</h3><p>Valor sempre visível e editável ao lado do rótulo. Trilho preenchido à esquerda em barro.</p><div class="spec">trilho 4 · pino 26 · alvo 44<br>valor mono 11,5</div></div>
+      <div class="states" style="flex-direction:column;flex-wrap:nowrap;gap:2px">
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">padrão</span>
+          <div class="slider-row">
+            <div class="slider-top"><span class="sl">Largura do cartão</span><span class="slider-val"><span class="v">1080</span><span class="u">px</span></span></div>
+            <input type="range" min="700" max="1080" value="1080">
+          </div>
+        </div>
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">foco no valor</span>
+          <div class="slider-row">
+            <div class="slider-top"><span class="sl">Fonte do nome</span><span class="slider-val is-focus" data-fixed><span class="v">42</span><span class="u">px</span></span></div>
+            <input type="range" min="24" max="60" value="42">
+          </div>
+        </div>
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">desabilitado — “margem branca até a borda” ligado</span>
+          <div class="slider-row" style="opacity:.5">
+            <div class="slider-top"><span class="sl">Margem branca lateral</span><span class="slider-val is-disabled" data-fixed><span class="v">120</span><span class="u">px</span></span></div>
+            <input type="range" class="disabled" min="0" max="200" value="120" disabled>
+          </div>
+        </div>
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">fora do padrão — marcado</span>
+          <div class="slider-row">
+            <div class="slider-top"><span class="sl">Espaço entre perfil e texto</span><span class="slider-val" style="color:var(--brand)"><span class="v">28</span><span class="u">px</span></span></div>
+            <input type="range" min="0" max="40" value="28">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Chip e pílula</h3><p>Selecionável (filtro, formato) e estático (formato dentro da lista).</p><div class="spec">34 de altura · alvo expandido a 44</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">padrão</span><button class="chip">Todas</button></div>
+        <div class="st"><span class="st-label">ativo</span><button class="chip active">Nunca usadas</button></div>
+        <div class="st"><span class="st-label">foco</span><button class="chip is-focus">Usadas</button></div>
+        <div class="st"><span class="st-label">pressionado</span><button class="chip is-pressed">Usadas</button></div>
+        <div class="st"><span class="st-label">desabilitado</span><button class="chip is-disabled">Em edição</button></div>
+        <div class="st"><span class="st-label">estático</span><span class="chip static">lyrics</span></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Item de lista</h3><p>Miniatura, duas linhas de legenda, metadados e a ação rápida de 44.</p><div class="spec">linha 78 · miniatura 56 · raio 10</div></div>
+      <div class="states" style="flex-direction:column;flex-wrap:nowrap;gap:18px">
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">padrão · nunca usada</span>
+          <div class="list">
+            <div class="item">
+              <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+              <div class="txt"><div class="cap">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona.</div><div class="meta"><span class="chip static">lyrics</span><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+              <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+            </div>
+            <div class="item">
+              <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+              <div class="txt"><div class="cap">Aquele corte do show de Fortaleza em que o sanfoneiro para tudo.</div><div class="meta"><span class="chip static">corte</span><span class="usage"><span class="num">2×</span>· última 12 mar</span></div></div>
+              <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="st" style="width:100%;max-width:420px">
+          <span class="st-label">sem legenda · sem miniatura</span>
+          <div class="list">
+            <div class="item">
+              <div class="thumb empty"><svg viewBox="0 0 24 24" style="opacity:.45"><path d="M9 17V6.5l9-2v10"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/></svg></div>
+              <div class="txt"><div class="cap" style="color:var(--ink2)">instagram.com/reel/CxK9…</div><div class="meta"><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+              <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Miniatura e espaço reservado</h3><p>Quando não há imagem, o espaço é neutro e discreto — nunca um ícone colorido pedindo atenção.</p><div class="spec">56 na lista · 196 no detalhe · raio 10/14</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">com imagem</span><div class="thumb" style="width:56px"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div></div>
+        <div class="st"><span class="st-label">reservado</span><div class="thumb empty" style="width:56px"><svg viewBox="0 0 24 24" style="opacity:.45"><path d="M9 17V6.5l9-2v10"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/></svg></div></div>
+        <div class="st"><span class="st-label">carregando</span><div class="skeleton" style="width:56px;height:56px;border-radius:10px"></div></div>
+        <div class="st"><span class="st-label">detalhe · trocar</span><div class="thumb" style="width:96px;height:96px;border-radius:14px;position:relative"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg><span style="position:absolute;right:6px;bottom:6px;width:22px;height:22px;border-radius:50%;background:rgba(19,16,16,.85);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.14)"><svg viewBox="0 0 24 24" style="width:11px;height:11px"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Cabeçalho de seção</h3><p>Caixa de frase, 11,5, cor terciária. Nunca caixa alta — foi o ruído do layout anterior.</p><div class="spec">11,5/600 · espaço acima 24</div></div>
+      <div class="states" style="flex-direction:column;flex-wrap:nowrap;gap:0;width:100%;max-width:420px">
+        <div class="sechead"><span class="t">Aparência</span></div>
+        <div class="sechead"><span class="t">Histórico</span><span class="m">3 usos</span></div>
+        <div class="sechead"><span class="t">Legenda base</span><span class="m">nunca é sobrescrita</span></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Barra de ação inferior</h3><p>Fixa. A esquerda fica o modificador (resolução), a direita a ação primária ocupando o resto.</p><div class="spec">64 com padding · 48 de botão</div></div>
+      <div class="states" style="flex-direction:column;flex-wrap:nowrap;gap:14px;width:100%;max-width:420px">
+        <div class="st" style="width:100%">
+          <span class="st-label">padrão</span>
+          <div class="actionbar" style="border:1px solid var(--line);border-radius:12px">
+            <button class="quality" data-fixed>2× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary">Salvar PNG</button>
+          </div>
+        </div>
+        <div class="st" style="width:100%">
+          <span class="st-label">carregando</span>
+          <div class="actionbar" style="border:1px solid var(--line);border-radius:12px">
+            <button class="quality" data-fixed>2× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary loading"><span class="spinner"></span>Gerando…</button>
+          </div>
+        </div>
+        <div class="st" style="width:100%">
+          <span class="st-label">duas ações</span>
+          <div class="actionbar" style="border:1px solid var(--line);border-radius:12px">
+            <button class="btn-secondary-bar">Cancelar</button>
+            <button class="btn-primary">Registrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Folha modal</h3><p>Sobe de baixo, com alça, raio 22 no topo. A barra de ação da folha é a mesma das telas.</p><div class="spec">320 ms · curva .32,.72,0,1<br>alça 36 × 5</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">anatomia</span>
+          <div style="position:relative;width:250px;height:300px;background:var(--surface-2);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)">
+            <div class="backdrop" style="background:rgba(5,4,4,.45)"></div>
+            <div class="sheet" style="border-radius:16px 16px 0 0">
+              <div class="handle"></div>
+              <div class="sheet-head"><h2 style="font-size:15px">Nova ideia</h2><span class="x" style="font-size:13px">Cancelar</span></div>
+              <div class="sheet-body" style="padding-bottom:8px">
+                <div class="input" style="min-height:56px;font-size:13px"><span class="ph">Legenda da publicação</span></div>
+              </div>
+              <div class="actionbar" style="padding:8px 12px 12px"><button class="btn-primary" style="height:40px;font-size:13px">Salvar</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="st"><span class="st-label">toque no fundo</span><span class="na">fecha sem salvar<br>se houver alteração,<br>pede confirmação</span></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Diálogo de confirmação</h3><p>Centralizado, escuro elevado, ações empilhadas. Sempre diz o que se perde.</p><div class="spec">288 de largura · raio 18 · ação 46</div></div>
+      <div class="states">
+        <div class="st">
+          <span class="st-label">anatomy</span>
+          <div class="dialog" style="position:relative;left:auto;top:auto;transform:none">
+            <div class="d-body"><h2>Excluir ideia?</h2><p>Os 3 registros de uso também serão apagados. Não dá para desfazer.</p></div>
+            <div class="d-actions"><button class="danger">Excluir ideia</button><button class="strong">Cancelar</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Toast</h3><p>Confirmação de ação rápida. Uma linha, 3 s, sem botão, no rodapé acima da barra.</p><div class="spec">raio 999 · elevação 2</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">sucesso</span><span class="toast"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></svg>Uso registrado hoje</span></div>
+        <div class="st"><span class="st-label">com desfazer</span><span class="toast">Ideia excluída <b style="color:var(--brand);margin-left:4px">Desfazer</b></span></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-head"><h3>Indicador de uso</h3><p>O estado que você consulta mais que qualquer outro. Cor só no “nunca usada”.</p><div class="spec">11,5 · ponto 5 · mono para número</div></div>
+      <div class="states">
+        <div class="st"><span class="st-label">nunca usada</span><span class="usage fresh"><span class="dt"></span>nunca usada</span></div>
+        <div class="st"><span class="st-label">1 uso</span><span class="usage"><span class="num">1×</span>· última 4 abr</span></div>
+        <div class="st"><span class="st-label">vários</span><span class="usage"><span class="num">7×</span>· última 12 mar</span></div>
+        <div class="st"><span class="st-label">em edição</span><span class="usage" style="color:var(--ink2)"><span class="dt" style="background:var(--ink3)"></span>em edição</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 03 ==================== -->
+  <section class="section" id="padroes">
+    <div class="section-head"><span class="section-num">03</span><h2>Padrões mobile</h2></div>
+    <p class="sub">Como as peças se juntam em navegação, formulário, lista, folha e feedback.</p>
+
+    <div class="tok">
+      <div class="tok-card wide">
+        <h3>Navegação <em>3 abas, uma engrenagem, folhas por cima</em></h3>
+        <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:270px">
+            <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--p-ink2)"><span style="font-family:var(--mono);font-size:10px;color:var(--brand);width:54px">nível 1</span>Cartão · Selo · Acervo, fixos na tab bar</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--p-ink2)"><span style="font-family:var(--mono);font-size:10px;color:var(--brand);width:54px">nível 2</span>Ideia e Ajustes são empilhadas — sem tab bar</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--p-ink2)"><span style="font-family:var(--mono);font-size:10px;color:var(--brand);width:54px">nível 3</span>Folhas modais e diálogos por cima de qualquer nível</div>
+            <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--p-ink2)"><span style="font-family:var(--mono);font-size:10px;color:var(--brand);width:54px">entrada</span>Ajustes pela engrenagem no canto de cada tela de nível 1</div>
+          </div>
+          <div style="flex:1;min-width:280px">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="flex:1;height:96px;background:var(--surface);border-radius:8px;display:flex;flex-direction:column;justify-content:flex-end;padding:7px;gap:4px">
+                <i style="display:block;height:3px;background:var(--line);border-radius:2px"></i><i style="display:block;height:3px;background:var(--line);border-radius:2px;width:70%"></i>
+                <div style="display:flex;gap:3px;margin-top:4px"><span style="flex:1;height:10px;background:var(--brand);border-radius:2px"></span><span style="flex:1;height:10px;background:var(--line);border-radius:2px"></span><span style="flex:1;height:10px;background:var(--line);border-radius:2px"></span></div>
+              </div>
+              <div style="flex:1;height:120px;background:var(--surface);border-radius:8px;display:flex;flex-direction:column;padding:7px;gap:4px;box-shadow:0 0 0 1px var(--brand-soft)">
+                <i style="display:block;height:3px;background:var(--brand);border-radius:2px;width:56%"></i><i style="display:block;height:3px;background:var(--line);border-radius:2px"></i><i style="display:block;height:3px;background:var(--line);border-radius:2px;width:80%"></i><i style="display:block;height:3px;background:var(--line);border-radius:2px"></i>
+              </div>
+              <div style="flex:1;height:140px;background:var(--surface);border-radius:8px;display:flex;flex-direction:column;padding:7px;position:relative;overflow:hidden">
+                <div style="position:absolute;inset:0;background:rgba(5,4,4,.5)"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:62%;background:var(--surface-3);border-radius:8px 8px 0 0;padding:6px;display:flex;flex-direction:column;gap:4px">
+                  <i style="display:block;width:16px;height:3px;background:var(--line-strong);border-radius:2px;margin:0 auto 3px"></i>
+                  <i style="display:block;height:3px;background:var(--line);border-radius:2px;width:70%"></i><i style="display:block;height:3px;background:var(--line);border-radius:2px"></i>
+                  <span style="margin-top:auto;display:block;height:9px;background:var(--brand);border-radius:2px"></span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--p-ink3);letter-spacing:.04em">
+              <span style="flex:1">NÍVEL 1</span><span style="flex:1">EMPILHADA</span><span style="flex:1">FOLHA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tok-card">
+        <h3>Formulários</h3>
+        <table class="mini-table">
+          <tr><td>rótulo sempre visível, acima, 12/550</td></tr>
+          <tr><td>placeholder é exemplo, nunca instrução</td></tr>
+          <tr><td>validação no <b>blur</b>, não a cada tecla</td></tr>
+          <tr><td>erro abaixo do campo, em vermelho, com o que fazer</td></tr>
+          <tr><td>teclado: a ação sobe junto e a prévia fixa continua visível</td></tr>
+          <tr><td>campo em edição nunca fica atrás do teclado</td></tr>
+        </table>
+      </div>
+
+      <div class="tok-card">
+        <h3>Listas</h3>
+        <table class="mini-table">
+          <tr><td>linha de <b>78</b>, miniatura 56, duas linhas de texto</td></tr>
+          <tr><td>a linha inteira abre o item; a ação rápida é irmã, não filha</td></tr>
+          <tr><td>régua de 1 px entre linhas, nunca card</td></tr>
+          <tr><td>100+ itens: sem paginação, virtualização a partir de 200</td></tr>
+          <tr><td>ordenada da mais antiga para a mais nova</td></tr>
+        </table>
+      </div>
+
+      <div class="tok-card">
+        <h3>Folhas e diálogos</h3>
+        <table class="mini-table">
+          <tr><td>folha: alça + título + conteúdo + barra de ação</td></tr>
+          <tr><td>altura: conteúdo, com teto de <b>92%</b> da tela</td></tr>
+          <tr><td>fechar: alça, arrastar, fundo ou Cancelar</td></tr>
+          <tr><td>alteração não salva pede confirmação</td></tr>
+          <tr><td>diálogo só para decisão destrutiva ou irreversível</td></tr>
+        </table>
+      </div>
+
+      <div class="tok-card">
+        <h3>Feedback</h3>
+        <table class="mini-table">
+          <tr><td><b>toast</b> — ação rápida, 3 s, sem botão</td></tr>
+          <tr><td><b>inline</b> — erro de campo, junto do campo</td></tr>
+          <tr><td><b>barra</b> — export com progresso no próprio botão</td></tr>
+          <tr><td><b>nota</b> — offline, uma linha, não bloqueia</td></tr>
+          <tr><td>nunca os quatro ao mesmo tempo na mesma tela</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04 ==================== -->
+  <section class="section" id="estados">
+    <div class="section-head"><span class="section-num">04</span><h2>Estados de tela</h2></div>
+    <p class="sub">Cinco estados. Nenhum deles é uma tela inteira de erro — o app funciona offline e a falha é sempre local e acionável.</p>
+
+    <div class="tok" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Vazio</h3></div>
+        <div style="background:var(--paper);padding:34px 20px 30px">
+          <div class="empty">
+            <span class="mark"></span>
+            <h4>Nenhuma ideia ainda</h4>
+            <p>Cole um link ou escreva a legenda. É o suficiente para o acervo começar.</p>
+            <button class="btn primary">Nova ideia</button>
+          </div>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">Uma ação, a mesma do botão flutuante. Sem ilustração decorativa.</p>
+      </div>
+
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Vazio por filtro</h3></div>
+        <div style="background:var(--paper);padding:34px 20px 30px">
+          <div class="empty">
+            <span class="mark"></span>
+            <h4>Nada em “em edição”</h4>
+            <p>Essa ideia já voltou para o acervo ou ainda não saiu dele.</p>
+            <button class="btn secondary">Ver todas</button>
+          </div>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">A saída é o filtro vizinho, não criar algo novo.</p>
+      </div>
+
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Carregando</h3></div>
+        <div style="background:var(--paper);padding:22px 20px 26px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+            <div class="skeleton" style="width:56px;height:56px;border-radius:10px"></div>
+            <div style="flex:1">
+              <div class="skeleton" style="height:11px;width:88%;margin-bottom:7px"></div>
+              <div class="skeleton" style="height:11px;width:60%;margin-bottom:9px"></div>
+              <div class="skeleton" style="height:9px;width:34%"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="skeleton" style="width:56px;height:56px;border-radius:10px"></div>
+            <div style="flex:1">
+              <div class="skeleton" style="height:11px;width:76%;margin-bottom:7px"></div>
+              <div class="skeleton" style="height:11px;width:52%"></div>
+            </div>
+          </div>
+          <div style="margin-top:22px">
+            <div class="progress"><i></i></div>
+            <p style="font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin:9px 0 0">Gerando PNG · 2×</p>
+          </div>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">Carregar dura &lt; 300 ms na lista; acima disso entra esqueleto. Export mostra progresso no próprio botão.</p>
+      </div>
+
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Erro</h3></div>
+        <div style="background:var(--paper);padding:22px 20px 26px">
+          <div style="background:var(--danger-soft);border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 0 1px rgba(242,134,124,.25)">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px">
+              <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--danger);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.4" r=".9" fill="var(--danger)" stroke="none"/></svg>
+              <b style="font-size:13px;color:var(--ink)">O PNG não foi salvo</b>
+            </div>
+            <p style="margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2)">O Safari bloqueou o download. Segure a imagem abaixo e escolha “Salvar em Fotos”.</p>
+            <button class="btn secondary" style="height:36px;font-size:13px;margin-top:12px">Tentar de novo</button>
+          </div>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">Erro sempre diz o que aconteceu, o que fazer e oferece a saída.</p>
+      </div>
+
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Sucesso</h3></div>
+        <div style="background:var(--paper);padding:34px 20px 34px;min-height:170px;display:flex;align-items:center;justify-content:center">
+          <span class="toast"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></svg>Uso registrado hoje</span>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">Confirmação discreta. Nunca um diálogo para dizer que algo deu certo.</p>
+      </div>
+
+      <div class="tok-card" style="padding:0;overflow:hidden">
+        <div style="padding:20px 22px 14px;border-bottom:1px solid var(--panel-line)"><h3 style="margin:0">Sem conexão</h3></div>
+        <div style="background:var(--paper);padding:22px 0 26px">
+          <div class="banner"><span class="dotstatus"></span><span><b>Sem conexão.</b> Tudo aqui funciona offline — o backup é que fica para depois.</span></div>
+          <div style="padding:18px 20px 0">
+            <div class="set-row" style="min-height:44px"><span class="sl" style="color:var(--ink3)">Backup</span><span class="sv">aguardando rede</span></div>
+          </div>
+        </div>
+        <p class="sw-note" style="padding:0 22px 20px">Uma nota de uma linha no topo. Nenhuma tela vira estado de erro por falta de rede.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 05 ==================== -->
+  <section class="section" id="telas">
+    <div class="section-head"><span class="section-num">05</span><h2>Telas</h2></div>
+    <p class="sub">As nove telas do inventário mais seis estados que o produto realmente tem. As telas rolam de verdade — arraste dentro da moldura.</p>
+
+    <div class="screens">
+
+      <!-- ===== 1. CARTÃO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Cartão</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div class="docked" id="docked">
+            <div style="width:34px;height:43px;border-radius:4px;background:#fff;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.3)"></div>
+            <span style="font-family:var(--mono);font-size:10.5px;color:var(--ink3)">Cartão · 1080 × 1350</span>
+            <span style="margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink2)">2×</span>
+          </div>
+          <div class="scroll" id="cardScroll">
+            <div class="preview">
+              <div class="preview-canvas">
+                <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+                <div class="card-mock v02" id="cardMock">
+                  <div class="head">
+                    <div class="avatar">HF</div>
+                    <div>
+                      <div class="name">Hits Forró <svg viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2l2.4 2.4 3.4-.5.6 3.4L21 9.6l-1.8 2.9L21 15.4l-2.6 2.3-.6 3.4-3.4-.5L12 23l-2.4-2.4-3.4.5-.6-3.4L3 15.4l1.8-2.9L3 9.6l2.6-2.3.6-3.4 3.4.5L12 2z"/><path d="M9.6 12.3l1.9 1.9 3.4-3.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                      <div class="handle">@hitsforro</div>
+                    </div>
+                  </div>
+                  <div class="body">Quando a sanfona chora, o salão inteiro chora junto 🪗</div>
+                </div>
+              </div>
+              <div class="readout"><span class="r-left"><span class="r-dot"></span>1080 × 1350 px</span><span>margem 36 px</span></div>
+            </div>
+            <div class="group">
+              <div class="row-inline">
+                <span class="field-label">Versão</span>
+                <div class="segmented monoed" data-version="1" role="group" aria-label="Versão">
+                  <button aria-pressed="false">01</button><button class="active" aria-pressed="true">02</button>
+                </div>
+              </div>
+              <div class="field"><span class="field-label">Texto</span><div class="input multiline">Quando a sanfona chora, o salão inteiro chora junto 🪗<span class="caret"></span></div></div>
+              <div class="field"><span class="field-label">Nome da página</span><div class="input">Hits Forró</div></div>
+              <div class="field" id="handleField"><span class="field-label">Usuário</span><div class="input">@hitsforro</div></div>
+              <div class="sechead" style="padding:18px 0 2px"><span class="t">Aparência</span></div>
+              <div class="switch-row"><span class="lbl">Cantos arredondados</span><button class="switch on" role="switch" aria-checked="true" aria-label="Cantos arredondados"></button></div>
+              <div class="switch-row"><span class="lbl">Selo de verificado</span><button class="switch on" role="switch" aria-checked="true" aria-label="Selo de verificado"></button></div>
+              <div class="switch-row"><span class="lbl">Sombra suave</span><button class="switch" role="switch" aria-checked="false" aria-label="Sombra suave"></button></div>
+              <div class="switch-row"><span class="lbl">Margem branca até a borda</span><button class="switch" role="switch" aria-checked="false" aria-label="Margem branca até a borda"></button></div>
+              <div class="spacer"></div>
+              <button class="collapse">
+                <span class="c-left"><span class="c-title">Ajuste fino</span><span class="c-count">3 fora do padrão</span></span>
+                <span style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:var(--brand);font-weight:550">Restaurar</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+              </button>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <div class="actionbar">
+            <button class="quality">2× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Salvar PNG</button>
+          </div>
+          <nav class="tabbar">
+            <button class="tab active"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>1 · Cartão <span class="tag">estúdio</span><span class="tag">herói: a prévia</span></h3>
+          <ul>
+            <li><b>Prévia fixa com marcas de corte</b> e a medida real em mono.</li>
+            <li>Ao rolar, ela vira uma faixa de 52 px — os controles nunca escondem a peça.</li>
+            <li><b>Uma barra só</b>: resolução como chip, ação primária no resto.</li>
+            <li>“Ajuste fino” colapsado com a contagem de valores alterados.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 2. CARTÃO EXPORTANDO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Cartão</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div style="padding:0 20px 12px"><div class="progress"><i style="width:68%"></i></div></div>
+          <div class="scroll">
+            <div class="preview">
+              <div class="preview-canvas">
+                <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+                <div class="card-mock v02">
+                  <div class="head">
+                    <div class="avatar">HF</div>
+                    <div>
+                      <div class="name">Hits Forró <svg viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2l2.4 2.4 3.4-.5.6 3.4L21 9.6l-1.8 2.9L21 15.4l-2.6 2.3-.6 3.4-3.4-.5L12 23l-2.4-2.4-3.4.5-.6-3.4L3 15.4l1.8-2.9L3 9.6l2.6-2.3.6-3.4 3.4.5L12 2z"/><path d="M9.6 12.3l1.9 1.9 3.4-3.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                      <div class="handle">@hitsforro</div>
+                    </div>
+                  </div>
+                  <div class="body">Quando a sanfona chora, o salão inteiro chora junto 🪗</div>
+                </div>
+              </div>
+              <div class="readout"><span class="r-left"><span class="r-dot"></span>1080 × 1350 px</span><span>gerando 2×</span></div>
+            </div>
+            <div class="group">
+              <div style="padding:18px 0 4px;font-family:var(--mono);font-size:11px;color:var(--ink3)">Renderizando 2160 × 2700 px</div>
+              <div class="switch-row" style="border-bottom:0"><span class="lbl" style="color:var(--muted)">Controles travados durante a geração</span><button class="switch is-disabled" role="switch" aria-checked="false" aria-label="Exemplo"></button></div>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <div class="actionbar">
+            <button class="quality" style="opacity:.5">2× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary loading"><span class="spinner"></span>Gerando…</button>
+          </div>
+          <nav class="tabbar">
+            <button class="tab active"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>2 · Cartão <span class="tag">carregando</span></h3>
+          <ul>
+            <li><b>Progresso no próprio botão</b> e uma régua fina sob o título: você sabe que está gerando, sem diálogo.</li>
+            <li>Os controles travam durante a geração — evitar tocar em algo que não vai valer.</li>
+            <li>A prévia continua na tela. O que você está esperando não desaparece.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 3. CARTÃO ERRO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><button class="iconbtn" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="kicker2">Cartão</span></div>
+            <button class="iconbtn sm" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+          <div class="scroll">
+            <div style="padding:14px 20px 0">
+              <div style="background:var(--danger-soft);border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 0 1px rgba(242,134,124,.25)">
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px">
+                  <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:var(--danger);fill:none;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.4" r=".9" fill="var(--danger)" stroke="none"/></svg>
+                  <b style="font-size:13px;color:var(--ink)">O download foi bloqueado</b>
+                </div>
+                <p style="margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2)">A imagem abaixo foi gerada. Segure o dedo sobre ela e escolha “Salvar em Fotos”.</p>
+              </div>
+            </div>
+            <div class="preview" style="margin-top:14px">
+              <div class="preview-canvas">
+                <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+                <div class="card-mock v02">
+                  <div class="head">
+                    <div class="avatar">HF</div>
+                    <div>
+                      <div class="name">Hits Forró <svg viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2l2.4 2.4 3.4-.5.6 3.4L21 9.6l-1.8 2.9L21 15.4l-2.6 2.3-.6 3.4-3.4-.5L12 23l-2.4-2.4-3.4.5-.6-3.4L3 15.4l1.8-2.9L3 9.6l2.6-2.3.6-3.4 3.4.5L12 2z"/><path d="M9.6 12.3l1.9 1.9 3.4-3.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                      <div class="handle">@hitsforro</div>
+                    </div>
+                  </div>
+                  <div class="body">Quando a sanfona chora, o salão inteiro chora junto 🪗</div>
+                </div>
+              </div>
+              <div class="readout"><span class="r-left"><span class="r-dot" style="background:var(--danger)"></span>2160 × 2700 px · 2×</span><span>PNG</span></div>
+            </div>
+            <div class="group">
+              <div style="padding:16px 0 0"><span class="field-label" style="color:var(--ink3)">Ou compartilhe direto</span></div>
+              <button class="action-row" style="border-top:0"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg>Compartilhar via app<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <div class="actionbar">
+            <button class="btn-secondary-bar" style="flex:1">Tentar de novo</button>
+          </div>
+          <nav class="tabbar">
+            <button class="tab active"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>3 · Cartão <span class="tag">erro</span><span class="tag">contingência iOS</span></h3>
+          <ul>
+            <li><b>A imagem gerada aparece mesmo quando o download falha</b> — o trabalho não se perde.</li>
+            <li>A instrução de segurar para salvar fica em texto, não em diálogo modal.</li>
+            <li>Aqui a barra não tem ação primária em barro: a saída é um gesto, então o botão é secundário.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 4. SELO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Selo</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div class="scroll">
+            <div class="seal-preview">
+              <div class="pill" id="sealPill">
+                <span class="lg">HF</span>
+                <span>Hits Forró</span>
+                <svg class="vf" viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2l2.4 2.4 3.4-.5.6 3.4L21 9.6l-1.8 2.9L21 15.4l-2.6 2.3-.6 3.4-3.4-.5L12 23l-2.4-2.4-3.4.5-.6-3.4L3 15.4l1.8-2.9L3 9.6l2.6-2.3.6-3.4 3.4.5L12 2z"/><path d="M9.6 12.3l1.9 1.9 3.4-3.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="hd">@hitsforro</span>
+              </div>
+            </div>
+            <div class="group">
+              <div class="row-inline">
+                <span class="field-label">Estilo</span>
+                <div class="segmented" data-seal="1" role="group" aria-label="Estilo do selo">
+                  <button class="active" data-val="" aria-pressed="true">Claro</button>
+                  <button data-val="dark" aria-pressed="false">Escuro</button>
+                  <button data-val="blue" aria-pressed="false">Azul</button>
+                </div>
+              </div>
+              <div class="field"><span class="field-label">Nome da página</span><div class="input">Hits Forró</div></div>
+              <div class="field"><span class="field-label">@ do perfil</span><div class="input">@hitsforro</div></div>
+              <div class="row-inline">
+                <span class="field-label">Logo</span>
+                <span style="display:flex;align-items:center;gap:10px">
+                  <span style="width:36px;height:36px;border-radius:50%;background:#D9C2A8;color:#4A3728;display:grid;place-items:center;font-size:11px;font-weight:700">HF</span>
+                  <button class="mini-btn">Trocar</button>
+                </span>
+              </div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="sl">Transparência do fundo</span><span class="slider-val"><span class="v">92</span><span class="u">%</span></span></div>
+                <input type="range" min="50" max="100" value="92">
+              </div>
+              <div class="switch-row"><span class="lbl">Selo de verificado</span><button class="switch on" role="switch" aria-checked="true" aria-label="Selo de verificado"></button></div>
+              <div class="switch-row"><span class="lbl">Sombra sutil</span><button class="switch on" role="switch" aria-checked="true" aria-label="Sombra sutil"></button></div>
+              <div class="slider-row">
+                <div class="slider-top"><span class="sl">Largura do selo no vídeo</span><span class="slider-val"><span class="v">480</span><span class="u">px</span></span></div>
+                <input type="range" min="160" max="700" value="480">
+                <span class="hint">Referência: vídeo de 1080 px de largura</span>
+              </div>
+              <div class="sechead"><span class="t">Palco de teste</span><span class="m">9:16 · arraste o selo</span></div>
+              <div class="stage-wrap">
+                <div class="stage">
+                  <div class="seal-float">
+                    <span class="lg">HF</span>
+                    <span>Hits Forró</span>
+                    <svg class="vf" viewBox="0 0 24 24" fill="#0095F6"><path d="M12 2l2.4 2.4 3.4-.5.6 3.4L21 9.6l-1.8 2.9L21 15.4l-2.6 2.3-.6 3.4-3.4-.5L12 23l-2.4-2.4-3.4.5-.6-3.4L3 15.4l1.8-2.9L3 9.6l2.6-2.3.6-3.4 3.4.5L12 2z"/><path d="M9.6 12.3l1.9 1.9 3.4-3.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="seg-palco">
+                <button class="chip active">Exemplo</button>
+                <button class="chip">Transparente</button>
+                <button class="chip">Imagem</button>
+              </div>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <div class="actionbar">
+            <button class="quality">2× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>Baixar PNG</button>
+          </div>
+          <nav class="tabbar">
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab active"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>4 · Selo <span class="tag">estúdio</span></h3>
+          <ul>
+            <li><b>Prévia grande sobre xadrez</b>: o PNG é transparente, então o fundo mostra a transparência.</li>
+            <li><b>Palco 9:16 no fim</b>, onde o selo é arrastado — é ferramenta de teste, não decoração do topo.</li>
+            <li>Três estilos no segmentado; nome e @ em campos separados, como no cartão.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 5. ACERVO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Acervo</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div class="scroll">
+            <div class="hero">
+              <div class="hero-top">
+                <span class="hero-num">12</span>
+                <span class="hero-labels"><span class="l1">nunca usadas</span><span class="l2">de 47 ideias</span></span>
+              </div>
+            </div>
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>Buscar na legenda</span></div>
+            <div class="filters">
+              <button class="chip active">Nunca usadas</button><button class="chip">Todas</button><button class="chip">Usadas</button><button class="chip">Em edição</button>
+            </div>
+            <div class="listarea">
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona.</div><div class="meta"><span class="chip static">lyrics</span><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">Aquele corte do show de Fortaleza em que o sanfoneiro para tudo e o público canta sozinho.</div><div class="meta"><span class="chip static">corte</span><span class="usage"><span class="num">2×</span>· última 12 mar</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="item">
+                <div class="thumb empty"><svg viewBox="0 0 24 24" style="opacity:.45"><path d="M9 17V6.5l9-2v10"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/></svg></div>
+                <div class="txt"><div class="cap" style="color:var(--ink2)">instagram.com/reel/CxK9…</div><div class="meta"><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">Trend do “olha o tamanco” — versão com o áudio original.</div><div class="meta"><span class="chip static">trend</span><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">A diferença entre forró pé de serra e piseiro, em 30 segundos.</div><div class="meta"><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <button class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova ideia</button>
+          <nav class="tabbar">
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab active"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>5 · Acervo <span class="tag">biblioteca</span><span class="tag">herói: a contagem</span></h3>
+          <ul>
+            <li><b>12 em barro, 52 px</b> — a única coisa grande da tela.</li>
+            <li>“Nunca usada” é um ponto de 5 px, não um selo por linha.</li>
+            <li>Ação rápida de registrar uso em 44, neutra até o toque.</li>
+            <li>“Nova ideia” flutua ao alcance do polegar sem cobrir a lista.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 6. ACERVO VAZIO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Acervo</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div class="scroll">
+            <div class="hero">
+              <div class="hero-top">
+                <span class="hero-num" style="color:var(--ink3)">0</span>
+                <span class="hero-labels"><span class="l1">nunca usadas</span><span class="l2">nenhuma ideia ainda</span></span>
+              </div>
+            </div>
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>Buscar na legenda</span></div>
+            <div class="filters">
+              <button class="chip active">Nunca usadas</button><button class="chip">Todas</button><button class="chip">Usadas</button><button class="chip">Em edição</button>
+            </div>
+            <div style="border-top:1px solid var(--line);margin-top:2px">
+              <div class="empty" style="padding-top:56px">
+                <span class="mark"></span>
+                <h4>O acervo está vazio</h4>
+                <p>Cole o link de um vídeo ou escreva a legenda. É o suficiente para começar.</p>
+                <button class="btn primary">Nova ideia</button>
+              </div>
+            </div>
+          </div>
+          <button class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova ideia</button>
+          <nav class="tabbar">
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab active"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>6 · Acervo <span class="tag">vazio · primeiro uso</span></h3>
+          <ul>
+            <li>A contagem vira <b>0 em tinta terciária</b> — o número deixa de ser o herói quando não há nada para contar.</li>
+            <li>O vazio tem <b>uma única saída</b>, a mesma do botão flutuante: criar a primeira ideia.</li>
+            <li>Sem ilustração. A marca de corte no topo é a única presença gráfica.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 7. ACERVO OFFLINE ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><h1>Acervo</h1></div>
+            <button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+          </div>
+          <div class="banner"><span class="dotstatus"></span><span><b>Sem conexão.</b> Tudo funciona offline — só o backup espera a rede.</span></div>
+          <div class="scroll" style="margin-top:6px">
+            <div class="hero">
+              <div class="hero-top">
+                <span class="hero-num">12</span>
+                <span class="hero-labels"><span class="l1">nunca usadas</span><span class="l2">de 47 ideias</span></span>
+              </div>
+            </div>
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>Buscar na legenda</span></div>
+            <div class="filters">
+              <button class="chip active">Nunca usadas</button><button class="chip">Todas</button><button class="chip">Usadas</button><button class="chip">Em edição</button>
+            </div>
+            <div class="listarea">
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona.</div><div class="meta"><span class="chip static">lyrics</span><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="item">
+                <div class="thumb"><svg viewBox="0 0 24 24"><path d="M4 6.5h11l5 4v7a1.5 1.5 0 01-1.5 1.5h-14A1.5 1.5 0 013 17.5v-9A1.5 1.5 0 014.5 6.5z"/><path d="M10 10.5l4 2.5-4 2.5z"/></svg></div>
+                <div class="txt"><div class="cap">Aquele corte do show de Fortaleza em que o sanfoneiro para tudo.</div><div class="meta"><span class="chip static">corte</span><span class="usage"><span class="num">2×</span>· última 12 mar</span></div></div>
+                <button class="quick" aria-label="Registrar uso hoje"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.4 12.2l2.5 2.5 4.7-5.2"/></svg></button>
+              </div>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+          <button class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova ideia</button>
+          <nav class="tabbar">
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Cartão</button>
+            <button class="tab"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8.5" rx="4.25"/><circle cx="8" cy="12.25" r="2.2"/><path d="M12.8 12.25h5"/></svg>Selo</button>
+            <button class="tab active"><svg viewBox="0 0 24 24"><path d="M6 3.5h12a1 1 0 011 1v16l-7-4.2-7 4.2v-16a1 1 0 011-1z"/></svg>Acervo</button>
+          </nav>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>7 · Acervo <span class="tag">sem conexão</span></h3>
+          <ul>
+            <li><b>Uma linha de nota</b>, não uma tela de erro: nada aqui depende de rede.</li>
+            <li>A única coisa que espera a conexão é o backup, e isso é dito no texto.</li>
+            <li>A lista continua completamente utilizável — inclusive registrar uso.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:44px">
+    <p class="sub" style="max-width:720px;margin-bottom:30px"><b style="color:var(--p-ink)">Telas empilhadas.</b> Ideia e Ajustes entram por cima do nível 1 — sem tab bar, com voltar no canto e a ação primária na barra inferior.</p>
+
+    <div class="screens">
+
+      <!-- ===== 8. IDEIA ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><button class="iconbtn" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="kicker2">Acervo</span></div>
+            <button class="iconbtn sm" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+          <div class="scroll">
+            <div class="big-thumb">
+              <div class="play"><svg viewBox="0 0 24 24"><path d="M9 6.5l9 5.5-9 5.5z"/></svg></div>
+              <button class="swap"><svg viewBox="0 0 24 24"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Trocar</button>
+            </div>
+            <div class="section-label">Legenda base<span class="mono">nunca é sobrescrita</span></div>
+            <div class="editable">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona. Quem já dançou um sabe.<span class="caret"></span></div>
+            <div style="padding:0 20px">
+              <div class="linkrow"><span class="dom">instagram.com<span class="path">/reel/CxK9mQ</span></span><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg></div>
+            </div>
+            <div class="chiprow">
+              <button class="chip active">lyrics</button><button class="chip">corte</button><button class="chip">trend</button><button class="chip">outro</button>
+            </div>
+            <div class="group" style="padding:8px 20px 0">
+              <div class="row-inline" style="border-bottom:0">
+                <span class="field-label">Estado</span>
+                <div class="segmented" role="group" aria-label="Estado de trabalho"><button class="active" aria-pressed="true">No acervo</button><button aria-pressed="false">Em edição</button></div>
+              </div>
+            </div>
+            <div class="section-label">Histórico<span class="mono">3 usos</span></div>
+            <div class="timeline">
+              <div class="use"><span class="date">12 mar</span><div class="body2"><div class="note">Post do carrossel de terça — legenda cortada no primeiro parágrafo.</div><div class="sub">instagram.com/p/Cy2 <span class="badge">legenda adaptada</span></div></div></div>
+              <div class="use"><span class="date">28 fev</span><div class="body2"><div class="note">Reaproveitada no story com o cartão 02.</div><div class="sub">instagram.com/p/Cx1</div></div></div>
+              <div class="use"><span class="date">09 fev</span><div class="body2"><div class="note">Primeira publicação.</div><div class="sub">instagram.com/p/Cw8</div></div></div>
+            </div>
+            <div class="group" style="padding-top:14px">
+              <button class="action-row"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M7.5 14h9"/></svg>Abrir no estúdio de cartão<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+              <button class="action-row danger"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2"/><path d="M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg>Excluir ideia</button>
+              <div class="spacer"></div>
+            </div>
+          </div>
+          <div class="actionbar" style="padding-bottom:38px"><button class="btn-primary">Registrar uso</button></div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>8 · Ideia <span class="tag">detalhe</span><span class="tag">herói: legenda e histórico</span></h3>
+          <ul>
+            <li><b>“Nunca é sobrescrita”</b> fica escrito ao lado do rótulo: a regra do modelo virou interface.</li>
+            <li>Histórico em linha do tempo, uma linha por uso — sem card por registro.</li>
+            <li><b>Destrutivo é linha vermelha no fim</b>, longe do polegar e da ação primária.</li>
+            <li>Sem tab bar: é tela empilhada, e a barra inteira pertence a “Registrar uso”.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== 9. AJUSTES ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><button class="iconbtn" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Ajustes</h1></div>
+          </div>
+          <div class="scroll">
+            <div class="section-label" style="padding-top:10px">Marca<span class="mono">preenche os dois estúdios</span></div>
+            <div class="group" style="padding-top:0">
+              <div class="field"><span class="field-label">Nome da página</span><div class="input">Hits Forró</div></div>
+              <div class="field"><span class="field-label">@ do perfil</span><div class="input">@hitsforro</div></div>
+              <div class="row-inline">
+                <span class="field-label">Logo</span>
+                <span style="display:flex;align-items:center;gap:10px">
+                  <span style="width:36px;height:36px;border-radius:50%;background:#D9C2A8;color:#4A3728;display:grid;place-items:center;font-size:11px;font-weight:700">HF</span>
+                  <button class="mini-btn">Trocar</button>
+                </span>
+              </div>
+            </div>
+
+            <div class="section-label">Presets<span class="mono">3 salvos</span></div>
+            <div class="group" style="padding-top:0">
+              <div class="sechead" style="padding:2px 0 0"><span class="t">Cartão</span></div>
+              <div class="preset"><span class="p-t"><span class="p-n">Cartão escuro 02</span><span class="p-d">1080 · 3 ajustes</span></span><span class="p-a"><button class="mini-btn">Aplicar</button><button class="mini-btn icon" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg></button></span></div>
+              <div class="preset"><span class="p-t"><span class="p-n">Story vertical</span><span class="p-d">700 · 1 ajuste</span></span><span class="p-a"><button class="mini-btn">Aplicar</button><button class="mini-btn icon" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg></button></span></div>
+              <div class="sechead"><span class="t">Selo</span></div>
+              <div class="preset"><span class="p-t"><span class="p-n">Selo branco padrão</span><span class="p-d">480 · 0 ajustes</span></span><span class="p-a"><button class="mini-btn">Aplicar</button><button class="mini-btn icon" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13"/></svg></button></span></div>
+            </div>
+
+            <div class="section-label">Backup<span class="mono">nenhum dado sai do aparelho</span></div>
+            <div class="group" style="padding-top:0">
+              <button class="action-row" style="border-top:0"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Exportar backup<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+              <button class="action-row"><svg viewBox="0 0 24 24"><path d="M12 20V8"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>Importar backup<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>
+              <div class="set-row"><span class="sl" style="color:var(--ink3)">Último backup</span><span class="sv">12 mar · 2,4 MB</span></div>
+            </div>
+
+            <div class="section-label">Tema</div>
+            <div class="group" style="padding-top:0">
+              <div class="row-inline" style="border-bottom:0">
+                <span class="field-label">Aparência</span>
+                <div class="segmented" role="group" aria-label="Tema"><button aria-pressed="false">Sistema</button><button aria-pressed="false">Claro</button><button class="active" aria-pressed="true">Escuro</button></div>
+              </div>
+            </div>
+
+            <div class="section-label">Sobre</div>
+            <div class="group" style="padding-top:0">
+              <div class="set-row" style="border-bottom:0"><span class="sl" style="color:var(--ink3)">Versão</span><span class="sv">1.0.0 · offline</span></div>
+              <div class="spacer-lg"></div>
+            </div>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>9 · Ajustes <span class="tag">sistema</span></h3>
+          <ul>
+            <li><b>Marca no topo</b>: é o que alimenta os dois estúdios de uma vez.</li>
+            <li>Presets separados por tipo, com aplicar e excluir em 34 e alvo de 44.</li>
+            <li>Backup mostra <b>data e tamanho</b> — a única coisa que depende de rede, e ela não bloqueia nada.</li>
+            <li>Sem ação primária: configuração não tem um “salvar” no fim.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <p class="sub" style="max-width:720px;margin-bottom:30px"><b style="color:var(--p-ink)">Folhas e diálogos.</b> Entram por cima de qualquer nível 1, fundo escurecido, mesma barra de ação das telas.</p>
+
+    <div class="screens">
+
+      <!-- ===== A. NOVA IDEIA ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar"><div class="left"><h1>Acervo</h1></div><button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div>
+          <div class="scroll" style="opacity:.9">
+            <div class="hero"><div class="hero-top"><span class="hero-num">12</span><span class="hero-labels"><span class="l1">nunca usadas</span><span class="l2">de 47 ideias</span></span></div></div>
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><span>Buscar na legenda</span></div>
+            <div class="listarea" style="margin-top:12px">
+              <div class="item"><div class="thumb"></div><div class="txt"><div class="cap">Piseiro de verdade não pede licença…</div><div class="meta"><span class="usage fresh"><span class="dt"></span>nunca usada</span></div></div></div>
+              <div class="item"><div class="thumb"></div><div class="txt"><div class="cap">Aquele corte do show de Fortaleza…</div><div class="meta"><span class="usage"><span class="num">2×</span>· última 12 mar</span></div></div></div>
+            </div>
+          </div>
+          <div class="backdrop"></div>
+
+          <div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column">
+            <div class="sheet" style="position:relative">
+              <div class="handle"></div>
+              <div class="sheet-head"><h2>Nova ideia</h2><button class="btn ghost" style="height:32px;font-size:14px;color:var(--ink2)">Cancelar</button></div>
+              <div class="sheet-body">
+                <div class="fieldwrap" style="margin-bottom:14px"><span class="flabel">Legenda</span><div class="input multiline is-focus" style="min-height:76px">Tô montando o post de hoje e já pensei na legenda: quem dançou piseiro uma vez não esquece<span class="caret"></span></div></div>
+                <div class="fieldwrap" style="margin-bottom:14px"><span class="flabel">Link do vídeo</span><div class="input"><span class="ph">instagram.com/reel/…</span></div></div>
+                <div style="display:flex;align-items:center;gap:12px;padding-bottom:4px">
+                  <div class="thumb empty" style="width:52px;height:52px"><svg viewBox="0 0 24 24" style="opacity:.5"><path d="M12 6v12M6 12h12"/></svg></div>
+                  <div><div style="font-size:13.5px;color:var(--ink)">Miniatura</div><div style="font-size:11.5px;color:var(--ink3);margin-top:2px">Opcional · da galeria</div></div>
+                </div>
+                <p class="hint" style="padding-bottom:6px">Salvar exige legenda ou link. Um dos dois basta.</p>
+              </div>
+              <div class="actionbar"><button class="btn-secondary-bar" style="flex:0 0 auto">Cancelar</button><button class="btn-primary">Salvar</button></div>
+            </div>
+            <div style="background:#211C1A;padding:7px 5px 6px;border-top:1px solid #2E2927">
+              <div style="display:flex;gap:5px;justify-content:center;margin-bottom:6px">
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">q</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">w</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">e</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">r</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">t</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">y</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">u</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">i</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">o</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">p</span>
+              </div>
+              <div style="display:flex;gap:5px;justify-content:center;margin-bottom:6px;padding:0 16px">
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">a</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">s</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">d</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">f</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">g</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">h</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">j</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">k</span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">l</span>
+              </div>
+              <div style="display:flex;gap:5px;justify-content:center;padding:0 5px">
+                <span style="flex:0 0 44px;height:36px;background:#3B3331;border-radius:5px"></span>
+                <span style="flex:1;height:36px;background:#2E2927;border-radius:5px;display:grid;place-items:center;font-size:12px;color:#B8ADA5">espaço</span>
+                <span style="flex:0 0 44px;height:36px;background:#3B3331;border-radius:5px"></span>
+              </div>
+            </div>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>A · Nova ideia <span class="tag">folha modal</span></h3>
+          <ul>
+            <li><b>Três campos e nada mais</b> — é o que decide se o acervo vai ser usado.</li>
+            <li>A regra “legenda ou link” aparece como nota, não como bloqueio duplo.</li>
+            <li><b>Com o teclado aberto</b> a barra de ação sobe junto e o campo em edição continua visível.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== B. REGISTRAR USO ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><button class="iconbtn" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="kicker2">Acervo</span></div>
+            <button class="iconbtn sm" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+          <div class="scroll" style="opacity:.9">
+            <div class="big-thumb" style="height:150px"><div class="play"><svg viewBox="0 0 24 24"><path d="M9 6.5l9 5.5-9 5.5z"/></svg></div></div>
+            <div class="section-label">Legenda base<span class="mono">nunca é sobrescrita</span></div>
+            <div class="editable">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona.</div>
+            <div class="section-label">Histórico<span class="mono">3 usos</span></div>
+            <div class="timeline"><div class="use"><span class="date">12 mar</span><div class="body2"><div class="note">Post do carrossel de terça.</div></div></div></div>
+          </div>
+          <div class="backdrop"></div>
+          <div class="sheet" style="max-height:640px">
+            <div class="handle"></div>
+            <div class="sheet-head"><h2>Registrar uso</h2></div>
+            <div class="sheet-body">
+              <div class="fieldwrap" style="margin-bottom:14px">
+                <span class="flabel">Data</span>
+                <div class="input" style="justify-content:space-between">Hoje, 29 dez<span style="font-family:var(--mono);font-size:11px;color:var(--ink3)">hoje</span></div>
+              </div>
+              <div class="fieldwrap" style="margin-bottom:14px"><span class="flabel">Link do que foi publicado</span><div class="input"><span class="ph">Opcional</span></div></div>
+              <div class="fieldwrap" style="margin-bottom:14px">
+                <span class="flabel">Legenda usada nesta publicação</span>
+                <div class="input multiline" style="min-height:64px"><span class="ph">Opcional — só se diferir da base</span></div>
+                <span class="hint">A legenda base não é alterada.</span>
+              </div>
+              <div class="fieldwrap" style="padding-bottom:8px"><span class="flabel">Nota</span><div class="input"><span class="ph">Ex.: cortei no terceiro parágrafo</span></div></div>
+            </div>
+            <div class="actionbar" style="padding-bottom:34px"><button class="btn-primary">Registrar</button></div>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>B · Registrar uso <span class="tag">folha modal</span></h3>
+          <ul>
+            <li><b>Data já vem preenchida com hoje</b> — registrar é confirmar, não digitar.</li>
+            <li>Legenda da publicação é opcional e diz na própria nota que <b>a base não muda</b>.</li>
+            <li>Todos os campos além da data são opcionais: dois toques e acabou.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== C. SALVAR PRESET ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar"><div class="left"><h1>Cartão</h1></div><button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div>
+          <div class="scroll" style="opacity:.9">
+            <div class="preview">
+              <div class="preview-canvas">
+                <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+                <div class="card-mock v02">
+                  <div class="head"><div class="avatar">HF</div><div><div class="name">Hits Forró</div><div class="handle">@hitsforro</div></div></div>
+                  <div class="body">Quando a sanfona chora, o salão inteiro chora junto.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="backdrop"></div>
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="sheet-head"><h2>Salvar preset</h2></div>
+            <div class="sheet-body">
+              <div class="fieldwrap" style="margin-bottom:12px"><span class="flabel">Nome do preset</span><div class="input is-focus">Cartão escuro 02<span class="caret"></span></div><span class="hint">Guarda a configuração atual do cartão: versão 02, 3 ajustes fora do padrão.</span></div>
+              <div style="display:flex;align-items:center;gap:10px;padding:6px 0 10px">
+                <span class="chip active">Cartão</span><span class="chip is-disabled">Selo</span>
+              </div>
+            </div>
+            <div class="actionbar" style="padding-bottom:34px"><button class="btn-secondary-bar" style="flex:0 0 auto">Cancelar</button><button class="btn-primary">Salvar preset</button></div>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>C · Salvar preset <span class="tag">folha modal</span></h3>
+          <ul>
+            <li><b>Um campo e uma frase</b> dizendo exatamente o que está sendo salvo.</li>
+            <li>O tipo (cartão ou selo) vem marcado pelo estúdio de origem e não é editável aqui.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== D. QUALIDADE ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar"><div class="left"><h1>Cartão</h1></div><button class="iconbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6h.09A1.65 1.65 0 0010 3.09V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9v.09a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></div>
+          <div class="scroll" style="opacity:.9">
+            <div class="preview">
+              <div class="preview-canvas">
+                <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+                <div class="card-mock v02">
+                  <div class="head"><div class="avatar">HF</div><div><div class="name">Hits Forró</div><div class="handle">@hitsforro</div></div></div>
+                  <div class="body">Quando a sanfona chora, o salão inteiro chora junto.</div>
+                </div>
+              </div>
+              <div class="readout"><span class="r-left"><span class="r-dot"></span>1080 × 1350 px</span><span>1×</span></div>
+            </div>
+          </div>
+          <div class="actionbar" style="opacity:.55">
+            <button class="quality" style="box-shadow:0 0 0 1.5px var(--brand)">1× <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-primary">Salvar PNG</button>
+          </div>
+          <div class="backdrop"></div>
+          <div class="menu-sheet">
+            <div class="menu-card">
+              <div class="m-title">Resolução do PNG</div>
+              <button class="menu-item sel"><span class="mi-l"><span class="mi-t">1×</span><span class="mi-s">1080 × 1350</span></span><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></svg></button>
+              <button class="menu-item"><span class="mi-l"><span class="mi-t">2×</span><span class="mi-s">2160 × 2700 · recomendado</span></span><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></svg></button>
+              <button class="menu-item"><span class="mi-l"><span class="mi-t">3×</span><span class="mi-s">3240 × 4050 · arquivo maior</span></span><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></svg></button>
+            </div>
+            <button class="menu-cancel">Cancelar</button>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>D · Seletor de qualidade <span class="tag">menu</span></h3>
+          <ul>
+            <li>Action sheet do iOS: <b>o tamanho em px aparece em cada opção</b>, não só o multiplicador.</li>
+            <li>A recomendada está marcada em texto, e o resolvido tem o check em barro.</li>
+            <li>A barra de ação atrás mostra o valor atual — o menu não esconde o contexto.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== E. EXCLUIR ===== -->
+      <div class="frame">
+        <div class="scaler"><div class="phone"><div class="screen"><div class="app">
+          <div class="statusbar"><span>9:41</span><span class="sb-icons">
+            <svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11"><path d="M8 9.6a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" transform="translate(0,-1.1)"/><path d="M8 6.2c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.9 6.9 0 008 4.4a6.9 6.9 0 00-4.6 1.8l1.2 1.3A5 5 0 018 6.2z"/><path d="M8 1.9c2.2 0 4.2.8 5.7 2.2l1.2-1.3A10 10 0 008 0 10 10 0 001.1 2.8l1.2 1.3A8.2 8.2 0 018 1.9z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="15" height="8" rx="2"/><path d="M23 4.2v3.6a2 2 0 000-3.6z"/></svg>
+          </span></div>
+          <div class="topbar">
+            <div class="left"><button class="iconbtn" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="kicker2">Acervo</span></div>
+            <button class="iconbtn sm" aria-label="Mais opções"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+          </div>
+          <div class="scroll" style="opacity:.9">
+            <div class="big-thumb" style="height:150px"><div class="play"><svg viewBox="0 0 24 24"><path d="M9 6.5l9 5.5-9 5.5z"/></svg></div></div>
+            <div class="section-label">Legenda base<span class="mono">nunca é sobrescrita</span></div>
+            <div class="editable">Piseiro de verdade não pede licença — chega chegando na primeira nota de sanfona.</div>
+          </div>
+          <div class="backdrop"></div>
+          <div class="dialog">
+            <div class="d-body">
+              <h2>Excluir esta ideia?</h2>
+              <p>Ela tem <b style="color:var(--ink)">3 registros de uso</b>. Todos serão apagados junto, e isso não pode ser desfeito.</p>
+            </div>
+            <div class="d-actions">
+              <button class="danger">Excluir ideia e 3 usos</button>
+              <button class="strong">Cancelar</button>
+            </div>
+          </div>
+        </div></div></div></div>
+        <div class="caption">
+          <h3>E · Confirmar exclusão <span class="tag">diálogo</span></h3>
+          <ul>
+            <li>Diz <b>quantos registros de uso</b> serão perdidos — o inventário pede isso explicitamente.</li>
+            <li>O botão destrutivo nomeia a consequência, não só “Excluir”.</li>
+            <li>Cancelar é a segunda opção e a mais próxima do polegar.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="cobertura">
+    <div class="section-head"><span class="section-num">06</span><h2>Cobertura</h2></div>
+    <p class="sub">Conferência item a item contra o inventário. O que não está desenhado está escrito — com o motivo.</p>
+
+    <div class="footer">
+      <table class="cov">
+        <tr><th style="width:44px">#</th><th>Inventário</th><th>Onde está</th><th style="width:60px"></th></tr>
+        <tr><td class="num">1</td><td><b>Cartão</b></td><td>Frame 1 · mais estados 2 e 3</td><td class="ok">ok</td></tr>
+        <tr><td class="num">2</td><td><b>Selo</b></td><td>Frame 4</td><td class="ok">ok</td></tr>
+        <tr><td class="num">3</td><td><b>Acervo</b></td><td>Frames 5, 6, 7</td><td class="ok">ok</td></tr>
+        <tr><td class="num">4</td><td><b>Ideia</b></td><td>Frame 8</td><td class="ok">ok</td></tr>
+        <tr><td class="num">5</td><td><b>Ajustes</b></td><td>Frame 9</td><td class="ok">ok</td></tr>
+        <tr><td class="num">A</td><td><b>Nova ideia</b></td><td>Folha modal</td><td class="ok">ok</td></tr>
+        <tr><td class="num">B</td><td><b>Registrar uso</b></td><td>Folha modal</td><td class="ok">ok</td></tr>
+        <tr><td class="num">C</td><td><b>Salvar preset</b></td><td>Folha modal</td><td class="ok">ok</td></tr>
+        <tr><td class="num">D</td><td><b>Seletor de qualidade</b></td><td>Action sheet</td><td class="ok">ok</td></tr>
+        <tr><td class="num">E</td><td><b>Confirmar exclusão</b></td><td>Diálogo</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Vazio e primeiro uso</td><td>Frame 6 + estado 04</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Filtro sem resultado</td><td>Estado 04</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Carregando · export</td><td>Frame 2 + estado 04</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Export falhou</td><td>Frame 3</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Sucesso · toast</td><td>Componente 02 + estado 04</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Sem conexão</td><td>Frame 7 + estado 04</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Teclado aberto</td><td>Frame A</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Área segura</td><td>Todas as molduras · 44 topo, 34 base</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Lista com 100+ itens</td><td>Padrões 03 · virtualização a partir de 200</td><td class="ok">ok</td></tr>
+        <tr><td class="num">—</td><td>Tema claro</td><td><b style="color:var(--warn)">fora de escopo por decisão sua</b></td><td class="ok" style="color:var(--p-ink3)">—</td></tr>
+      </table>
+
+      <h3 style="margin-top:36px">Antes de implementar</h3>
+      <p>Duas coisas não estão neste documento porque dependem de você: o <b>logo real</b> (usei as iniciais HF como espaço reservado) e a <b>miniatura</b> das ideias, que hoje é um espaço neutro de propósito — o produto não deve fingir ter uma imagem que não existe.</p>
+      <p style="margin-bottom:0">O tema claro sai do mesmo token: troque o bloco <span style="font-family:var(--mono);font-size:12px;color:var(--p-ink)">:root</span> e a interface inteira acompanha. Mantive o escuro sozinho como você pediu, e por isso ele é o único onde o contraste foi medido par a par.</p>
+    </div>
+  </section>
+
+</div>
+<script>
+/* escala das molduras */
+function fitFrames(){
+  document.querySelectorAll('.scaler').forEach(s => {
+    const k = Math.min(1, s.parentElement.clientWidth / 390);
+    const phone = s.querySelector('.phone');
+    if (phone) phone.style.transform = `scale(${k})`;
+    s.style.width  = (390 * k) + 'px';
+    s.style.height = (844 * k) + 'px';
+  });
+}
+window.addEventListener('resize', fitFrames);
+
+/* sliders com preenchimento */
+function paintRanges(){
+  document.querySelectorAll('input[type=range]').forEach(r => {
+    const min = +r.min || 0, max = +r.max || 100, v = +r.value;
+    r.style.setProperty('--pct', ((v - min) / (max - min) * 100) + '%');
+    const out = r.closest('.slider-row')?.querySelector('.slider-val');
+    if (out && !out.dataset.fixed) {
+      const span = out.querySelector('.v'); if (span) span.textContent = v;
+    }
+  });
+}
+document.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', paintRanges));
+
+/* switches */
+function flip(sw){
+  const on = sw.classList.toggle('on');
+  sw.setAttribute('aria-checked', String(on));
+}
+document.querySelectorAll('.switch').forEach(sw => {
+  sw.addEventListener('click', e => { e.stopPropagation(); flip(sw); });
+});
+document.querySelectorAll('.switch-row').forEach(row => {
+  row.addEventListener('click', () => { const sw = row.querySelector('.switch'); if (sw) flip(sw); });
+});
+
+/* segmentados */
+document.querySelectorAll('.segmented').forEach(seg => {
+  seg.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      seg.querySelectorAll('button').forEach(x => {
+        x.classList.toggle('active', x === b);
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      if (seg.dataset.version) {
+        const v = b.textContent.trim() === '01' ? 'v01' : 'v02';
+        const mock = document.getElementById('cardMock');
+        if (mock) mock.className = 'card-mock ' + v;
+        const hf = document.getElementById('handleField');
+        if (hf) hf.style.display = (v === 'v01') ? 'none' : '';
+      }
+      if (seg.dataset.seal) {
+        const p = document.getElementById('sealPill');
+        if (p) p.className = 'pill ' + (b.dataset.val || '');
+      }
+    });
+  });
+});
+
+/* chips */
+document.querySelectorAll('.chiprow, .filters, .seg-palco').forEach(row => {
+  row.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      row.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === c));
+    });
+  });
+});
+
+/* prévia fixa do cartão */
+const cs = document.getElementById('cardScroll'), dk = document.getElementById('docked');
+if (cs && dk) cs.addEventListener('scroll', () => dk.classList.toggle('show', cs.scrollTop > 190));
+
+window.addEventListener('load', () => { fitFrames(); paintRanges(); });
+fitFrames(); paintRanges();
+</script>
+</body>
+</html>

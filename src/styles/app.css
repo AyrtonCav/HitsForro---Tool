@@ -1,0 +1,1557 @@
+/*
+ * Estrutura — casca, navegação, barras, folhas e os blocos de tela
+ * (SPEC-04 §4). Valores copiados de `design/design-system.html`.
+ *
+ * Traduções obrigatórias do mockup para o app real (§4.1), marcadas com `app:`:
+ *  - `.statusbar` (44 px falsos) sai: o iPhone desenha a dele;
+ *  - `.topbar` e `.tabbar` trocam as medidas da moldura por `env(safe-area-*)`;
+ *  - `.app` deixa de ser `position:absolute;inset:0` e vira `height:100dvh`;
+ *    ele é `position:relative` porque as folhas modais continuam absolutas
+ *    dentro dele, como no documento;
+ *  - `.docked` (prévia que ancora no topo) usa `position:sticky` em vez de
+ *    altura animada fora do fluxo.
+ */
+
+/* ==========================================================================
+   app
+   ========================================================================== */
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.topbar {
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 20px;
+  gap: 8px;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.topbar .left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.topbar .kicker2 {
+  font-size: 15px;
+  color: var(--ink2);
+  letter-spacing: -0.01em;
+}
+.iconbtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.iconbtn:hover {
+  background: var(--surface);
+}
+.iconbtn svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iconbtn.sm svg {
+  width: 19px;
+  height: 19px;
+}
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.group {
+  padding: 4px 20px 0;
+}
+.spacer {
+  height: 28px;
+}
+.spacer-lg {
+  height: 56px;
+}
+
+/* app: a área segura do topo pertence à barra de título, que é o primeiro
+   elemento da casca. A altura cresce junto, então nada é coberto. */
+.topbar {
+  height: auto;
+  min-height: calc(46px + var(--safe-t));
+  padding-top: var(--safe-t);
+  padding-right: calc(10px + var(--safe-r));
+  padding-left: calc(20px + var(--safe-l));
+}
+/* app: dois botões de ícone no canto direito pedem um espaçamento menor */
+.topbar .right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+/* ==========================================================================
+   tab bar
+   ========================================================================== */
+
+.tabbar {
+  flex: none;
+  display: flex;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 6px 0 calc(6px + var(--safe-b));
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 0;
+  color: var(--ink3);
+  font-family: var(--font);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  min-height: 44px;
+  justify-content: center;
+}
+.tab svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab.active {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   action bar
+   ========================================================================== */
+
+.actionbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.actionbar.double {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.actionbar .two {
+  display: flex;
+  gap: 10px;
+}
+.quality {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 14px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.quality svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-primary {
+  flex: 1;
+  height: 48px;
+  border-radius: 12px;
+  border: 0;
+  cursor: pointer;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-family: var(--font);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn-primary.disabled {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+.btn-primary.loading {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.btn-secondary-bar {
+  height: 48px;
+  border-radius: 12px;
+  border: 0;
+  padding: 0 18px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* app: a barra carrega o recorte de baixo; a altura do botão não muda */
+.actionbar {
+  padding-bottom: calc(10px + var(--safe-b));
+}
+/* app: o seletor de qualidade marcado enquanto o menu está aberto (frame D) */
+.quality[aria-expanded='true'] {
+  box-shadow: 0 0 0 1.5px var(--brand);
+}
+
+/* ==========================================================================
+   linhas de formulário
+   ========================================================================== */
+
+.row-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.row-inline:last-child {
+  border-bottom: 0;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink2);
+  letter-spacing: -0.005em;
+}
+.field {
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.field:last-child {
+  border-bottom: 0;
+}
+.field > .field-label {
+  display: block;
+  margin-bottom: 9px;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.switch-row:last-child {
+  border-bottom: 0;
+}
+.switch-row .lbl {
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.switch-row.disabled .lbl {
+  color: var(--muted);
+}
+.collapse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  padding: 0;
+  text-align: left;
+}
+.collapse .c-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.collapse .c-title {
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.collapse .c-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 5px;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.collapse svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* app: no documento "Restaurar" mora dentro do botão do colapso; dois botões
+   não se aninham, então o título é o gatilho e a ação fica ao lado. */
+.collapse-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font);
+  text-align: left;
+}
+.collapse-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.collapse-right svg {
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.collapse-right.open svg {
+  transform: rotate(90deg);
+}
+/* app: o chevron é o segundo gatilho do colapso, com alvo de 44 */
+.collapse-chev {
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   link row / action row / linhas de ajuste
+   ========================================================================== */
+
+.linkrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 44px;
+  color: var(--ink);
+}
+.linkrow .dom {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linkrow .dom .path {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+  margin-left: 6px;
+}
+.linkrow svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14.5px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.action-row svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--ink2);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.action-row .chev {
+  margin-left: auto;
+  stroke: var(--ink3);
+  width: 17px;
+}
+.action-row.danger {
+  color: var(--danger);
+}
+.action-row.danger svg {
+  stroke: var(--danger);
+}
+
+/* app: link e linha de ação também são âncoras e botões */
+a.linkrow {
+  text-decoration: none;
+}
+.linkrow .dom {
+  text-decoration: none;
+  color: inherit;
+}
+button.linkrow {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: none;
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   banner
+   ========================================================================== */
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 20px 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink2);
+  letter-spacing: -0.005em;
+  line-height: 1.35;
+}
+.banner .dotstatus {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  flex: none;
+}
+.banner b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   folhas, diálogo e menu
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 4, 4, 0.62);
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sheet .handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  margin: 9px auto 0;
+  flex: none;
+}
+.sheet .sheet-head {
+  padding: 14px 20px 6px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sheet .sheet-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.sheet .sheet-head .x {
+  font-size: 14px;
+  color: var(--ink2);
+}
+.sheet-body {
+  padding: 6px 20px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sheet-body::-webkit-scrollbar {
+  display: none;
+}
+.sheet .actionbar {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.sheet .btn-primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+/* app: empilhamento e as duas traduções que a folha precisa no aparelho —
+   teto de 92% da tela (§3) e recorte de baixo em vez dos 34 px da moldura. */
+.backdrop {
+  z-index: 20;
+  animation: fade-in 0.2s linear;
+}
+.sheet {
+  z-index: 21;
+  max-height: 92%;
+  padding-bottom: var(--safe-b);
+  bottom: var(--kb, 0px);
+  transition: bottom 0.18s ease;
+  animation: sheet-in 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet .actionbar {
+  padding-bottom: 10px;
+}
+/* app: a alça responde ao arraste sem rolar o conteúdo atrás */
+.sheet .handle {
+  touch-action: none;
+  cursor: grab;
+}
+.sheet-body .fieldwrap {
+  margin-bottom: 14px;
+}
+/* app: a folha é `--surface` e o campo também, então a caixa sumiria dentro
+   dela. Um plano abaixo (o mesmo do campo desabilitado) devolve a borda do
+   campo sem inventar cor. */
+.sheet .input {
+  background: var(--surface-2);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 288px;
+  background: var(--surface-3);
+  border-radius: 18px;
+  box-shadow: var(--shadow-dialog);
+  overflow: hidden;
+}
+.dialog .d-body {
+  padding: 22px 22px 18px;
+  text-align: center;
+}
+.dialog h2 {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.dialog p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink2);
+}
+.dialog .d-actions {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+}
+.dialog .d-actions button {
+  height: 46px;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--ink);
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.dialog .d-actions button:last-child {
+  border-bottom: 0;
+}
+.dialog .d-actions button.strong {
+  font-weight: 600;
+}
+.dialog .d-actions button.danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+/* app: o diálogo do documento vive dentro da moldura do celular */
+.dialog {
+  z-index: 22;
+  animation: fade-in 0.16s linear;
+}
+
+.menu-sheet {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu-card {
+  background: var(--surface-3);
+  border-radius: 16px;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+}
+.menu-card .m-title {
+  padding: 14px 18px 11px;
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  letter-spacing: -0.005em;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font);
+  color: var(--ink);
+}
+.menu-item:last-child {
+  border-bottom: 0;
+}
+.menu-item .mi-l {
+  flex: 1;
+  min-width: 0;
+}
+/* app: no documento as duas linhas do item são spans inline e caem na mesma
+   linha; o `margin-top` do `mi-s` mostra que a intenção é empilhar */
+.menu-item .mi-t,
+.menu-item .mi-s {
+  display: block;
+}
+.menu-item .mi-t {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+.menu-item .mi-s {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.menu-item svg {
+  width: 19px;
+  height: 19px;
+  stroke: var(--brand);
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  opacity: 0;
+}
+.menu-item.sel svg {
+  opacity: 1;
+}
+.menu-cancel {
+  height: 54px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--surface-3);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+}
+/* app: mais o recorte de baixo do aparelho */
+.menu-sheet {
+  z-index: 21;
+  bottom: calc(10px + var(--kb, 0px));
+  animation: sheet-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ==========================================================================
+   palco 9:16 do selo
+   ========================================================================== */
+
+.stage-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 8px;
+}
+.stage {
+  width: 200px;
+  height: 356px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  background: #231d1a;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 30px -10px rgba(0, 0, 0, 0.8);
+}
+.stage.checker {
+  background:
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    var(--check-2);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    7px 7px;
+}
+.seg-palco {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 10px;
+}
+/* app: o palco responde ao dedo */
+.stage {
+  touch-action: none;
+}
+.stage canvas {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* ==========================================================================
+   prévia
+   ========================================================================== */
+
+.docked {
+  height: 0;
+  overflow: hidden;
+  flex: none;
+  background: var(--paper);
+  border-bottom: 1px solid transparent;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  display: flex;
+  transition:
+    height 0.22s ease,
+    border-color 0.22s ease;
+}
+.docked.show {
+  height: 52px;
+  border-bottom-color: var(--line);
+}
+.preview {
+  position: relative;
+  padding: 18px 20px 12px;
+  background:
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    var(--check-2);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    7px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.preview-canvas {
+  position: relative;
+  width: 268px;
+  margin: 0 auto;
+}
+.crop {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 0;
+  pointer-events: none;
+}
+.crop.tl {
+  top: -7px;
+  left: -7px;
+  border-left: 1px solid var(--brand);
+  border-top: 1px solid var(--brand);
+  opacity: 0.55;
+}
+.crop.tr {
+  top: -7px;
+  right: -7px;
+  border-right: 1px solid var(--brand);
+  border-top: 1px solid var(--brand);
+  opacity: 0.55;
+}
+.crop.bl {
+  bottom: -7px;
+  left: -7px;
+  border-left: 1px solid var(--brand);
+  border-bottom: 1px solid var(--brand);
+  opacity: 0.55;
+}
+.crop.br {
+  bottom: -7px;
+  right: -7px;
+  border-right: 1px solid var(--brand);
+  border-bottom: 1px solid var(--brand);
+  opacity: 0.55;
+}
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 0 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+}
+.readout .r-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.readout .r-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.8;
+}
+.seal-preview {
+  padding: 26px 20px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    var(--check-2);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    7px 7px;
+  border-bottom: 1px solid var(--line);
+}
+/* app: prévia ancorada por sticky, dentro da rolagem, logo abaixo da barra */
+.docked {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+}
+.docked .d-thumb {
+  width: 34px;
+  height: 43px;
+  border-radius: 4px;
+  background: #fff;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.docked .d-meta {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+}
+.docked .d-q {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink2);
+}
+/* app: o canvas é o PNG, escalado pela largura da coluna */
+.preview-canvas canvas,
+.seal-fit canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.seal-fit {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* ==========================================================================
+   acervo
+   ========================================================================== */
+
+.hero {
+  padding: 6px 20px 20px;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hero-num {
+  font-size: 52px;
+  line-height: 0.92;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+.hero-labels {
+  text-align: right;
+  padding-bottom: 4px;
+}
+.hero-labels .l1 {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  display: block;
+}
+.hero-labels .l2 {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  display: block;
+  margin-top: 3px;
+}
+.search {
+  margin: 0 20px;
+  height: 44px;
+  background: var(--surface);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+}
+.search svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  flex: none;
+}
+.search span {
+  font-size: 14.5px;
+  color: var(--ink3);
+  letter-spacing: -0.01em;
+}
+.filters {
+  display: flex;
+  gap: 8px;
+  padding: 14px 20px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar {
+  display: none;
+}
+.listarea {
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.listarea .item {
+  padding: 11px 20px;
+}
+.fab {
+  position: absolute;
+  right: 20px;
+  bottom: 96px;
+  height: 50px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: var(--shadow-float);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 20px 0 17px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  z-index: 5;
+}
+.fab svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+/* app: o botão flutuante tem que subir com a tab bar, que carrega o recorte */
+.fab {
+  bottom: calc(96px + var(--safe-b));
+}
+/* app: a busca de verdade é um <input> dentro da caixa do documento */
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font);
+  font-size: 14.5px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.search input::placeholder {
+  color: var(--ink3);
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+
+/* app: a lista do acervo é chata (fio entre linhas), sem o card do documento */
+.item-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* app: escolha de miniatura na folha A */
+.thumb-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.thumb-pick .thumb {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.thumb-pick .tp-t {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.thumb-pick .tp-s {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   ideia
+   ========================================================================== */
+
+.big-thumb {
+  margin: 4px 20px 0;
+  height: 196px;
+  border-radius: 14px;
+  background: var(--surface);
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.big-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.big-thumb .play {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(19, 16, 16, 0.72);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.big-thumb .play svg {
+  width: 19px;
+  height: 19px;
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  margin-left: 2px;
+}
+.big-thumb .swap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: rgba(19, 16, 16, 0.86);
+  color: var(--ink);
+  padding: 0 14px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.big-thumb .swap svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.editable {
+  margin: 0 20px;
+  padding: 12px 0 4px;
+  font-size: 15px;
+  line-height: 1.52;
+  color: var(--ink);
+  letter-spacing: -0.008em;
+}
+.chiprow {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 4px;
+  flex-wrap: wrap;
+}
+.timeline {
+  padding: 4px 20px 0;
+}
+.use {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.use:last-child {
+  border-bottom: 0;
+}
+.use .date {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  width: 46px;
+  flex: none;
+  padding-top: 3px;
+}
+.use .body2 {
+  flex: 1;
+  min-width: 0;
+}
+.use .note {
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--ink);
+  letter-spacing: -0.008em;
+}
+.use .sub {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.use .badge {
+  font-size: 9.5px;
+  color: var(--ink2);
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  letter-spacing: 0.02em;
+  padding: 24px 20px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.section-label .mono {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink3);
+}
+/* app: o texto editável é um <textarea> de verdade dentro da área do documento */
+.editable textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.52;
+  color: var(--ink);
+  letter-spacing: -0.008em;
+  resize: none;
+}
+.editable textarea::placeholder {
+  color: var(--ink3);
+}
+a.use-url {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+   ajustes
+   ========================================================================== */
+
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+.set-row .sl {
+  font-size: 14.5px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  flex: 1;
+  min-width: 0;
+}
+.set-row .sv {
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.set-row svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.preset:last-child {
+  border-bottom: 0;
+}
+.preset .p-t {
+  flex: 1;
+  min-width: 0;
+}
+.preset .p-n {
+  font-size: 14px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.preset .p-d {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+/* app: nome e medida de um preset são duas linhas (o `margin-top` diz isso),
+   mas os dois são spans dentro de um item de flex e cairiam na mesma linha */
+.preset .p-n,
+.preset .p-d {
+  display: block;
+}
+.preset .p-a {
+  display: flex;
+  gap: 4px;
+}
+.mini-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+}
+.mini-btn.icon {
+  width: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.mini-btn.icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--ink3);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* app: alvo de toque de 44 sem inchar o desenho de 34 */
+.mini-btn {
+  position: relative;
+}
+.mini-btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+/* app: chips de tipo dentro da folha (frame C) */
+.chip-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 10px;
+}
+/* app: a linha do logo tem imagem redonda de 36, como no documento */
+.logo-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface);
+}
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   estados de carregamento
+   ========================================================================== */
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-3) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress i {
+  display: block;
+  height: 100%;
+  width: 62%;
+  background: var(--brand);
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   aviso flutuante
+   ========================================================================== */
+
+/* app: o toast do documento é um retângulo em linha; no app ele flutua acima
+   da barra de ação, como no componente 02. */
+.toast-layer {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(122px + var(--safe-b));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   último PNG e a contingência do iOS
+   ========================================================================== */
+
+.result-strip {
+  flex: none;
+  border-top: 1px solid var(--line);
+}
+.result-strip p {
+  margin: 0;
+}
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(10px + var(--safe-t)) 14px calc(14px + var(--safe-b));
+  background: var(--surface);
+}
+.result-overlay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.result-overlay-img {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background:
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    linear-gradient(45deg, var(--check) 25%, transparent 25%, transparent 75%, var(--check) 75%),
+    var(--check-2);
+  background-size: 14px 14px;
+  background-position:
+    0 0,
+    7px 7px;
+}
+.result-overlay-img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.result-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+}

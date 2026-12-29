@@ -6,9 +6,14 @@ inicial do iPhone.
 
 As decisões do projeto estão em [`ARQUITETURA.md`](./ARQUITETURA.md), a
 especificação da fase 1 em [`SPEC-01-unificacao.md`](./SPEC-01-unificacao.md), a
-refatoração visual em [`SPEC-02-refatoracao-visual.md`](./SPEC-02-refatoracao-visual.md) e a
-biblioteca de ideias em [`SPEC-03-biblioteca-de-ideias.md`](./SPEC-03-biblioteca-de-ideias.md).
+refatoração visual em [`SPEC-02-refatoracao-visual.md`](./SPEC-02-refatoracao-visual.md), a
+biblioteca de ideias em [`SPEC-03-biblioteca-de-ideias.md`](./SPEC-03-biblioteca-de-ideias.md) e
+o design system aplicado em [`SPEC-04-aplicacao-design-system.md`](./SPEC-04-aplicacao-design-system.md).
 As regras de trabalho estão em [`CLAUDE.md`](./CLAUDE.md).
+
+O design system — tokens, componentes com CSS real e as telas — está em
+[`design/design-system.html`](./design/design-system.html). Ele é a fonte da
+verdade visual do app e **não** vai para o bundle.
 
 ## Rodar
 
@@ -44,9 +49,12 @@ golden que passou a divergir.
 ```
 src/engine/     motor Canvas puro — congelado, não importa React
 src/features/   estúdios (cartão, selo), marca, presets, ideias, ajustes
-src/ui/         AppBar, Tabs, TextChoice, Field, Slider, Switch, Toast
+src/styles/     tokens, base, app e components — o CSS do design system
+src/ui/         Button, Field, Switch, SegmentedControl, Slider, Chip, Sheet,
+                Dialog, TabBar, TopBar, ActionBar, Toast, EmptyState, Icon
 src/storage/    IndexedDB, migrações, sessão, backup
-src/app/        entrada, rotas e layout
+src/app/        entrada, rotas e casca
+design/         design system (referência versionada, fora do bundle)
 reference/      cópia congelada das ferramentas originais
 tests/          goldens, harness do teste visual e testes
 ```

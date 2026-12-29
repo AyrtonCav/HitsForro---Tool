@@ -1,17 +1,19 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { DEFAULT_CARD } from '../../engine/card/config';
-import { DEFAULT_SEAL } from '../../engine/seal/config';
+import { useEffect, useRef, useState } from 'react';
 import { downloadBackup, restoreBackup, type ImportMode } from '../../storage/backup';
 import { assetBytes, readMeta, writeLastBackupAt, writeSession } from '../../storage/db';
 import { forgetSession } from '../../storage/session';
+import type { PresetRecord } from '../../storage/migrate';
 import { useCardConfig } from '../card/useCardConfig';
 import { useSealConfig } from '../seal/useSealConfig';
 import { useBrand } from '../brand/BrandProvider';
-import { AppBar } from '../../ui/AppBar';
+import { usePresets } from '../presets/usePresets';
+import { PresetRow } from '../presets/PresetRow';
+import { ActionRow } from '../../ui/ActionRow';
+import { Banner } from '../../ui/Banner';
 import { Field } from '../../ui/Field';
-import { TextChoice } from '../../ui/TextChoice';
+import { SectionHead, SectionLabel } from '../../ui/SectionHead';
+import { TopBar } from '../../ui/TopBar';
 import { toast } from '../../ui/Toast';
-import { applyTheme, readTheme, type Theme } from '../../app/theme';
 
 const BACKUP_HINT_DAYS = 14;
 const ASSET_WARN_BYTES = 80 * 1024 * 1024;
@@ -26,28 +28,39 @@ function formatBytes(n: number): string {
   return `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 }
 
-const THEMES: readonly { value: Theme; label: string }[] = [
-  { value: 'sistema', label: 'Sistema' },
-  { value: 'claro', label: 'Claro' },
-  { value: 'escuro', label: 'Escuro' },
-];
-
-export function SettingsScreen({ nav }: { nav: ReactNode }) {
+/**
+ * Ajustes: tela empilhada, sem tab bar e sem ação primária — configuração não
+ * tem um "salvar" no fim (frame 9). Marca no topo porque é o que alimenta os
+ * dois estúdios de uma vez.
+ */
+export function SettingsScreen({ onBack }: { onBack: () => void }) {
   const { brand, srcFor, setName, setHandle, setLogo, clearLogo } = useBrand();
-  const resetCard = useCardConfig((s) => s.resetStudio);
-  const resetSeal = useSealConfig((s) => s.resetStudio);
-  const [theme, setTheme] = useState<Theme>(readTheme);
+  const cardConfig = useCardConfig((s) => s.config);
+  const sealConfig = useSealConfig((s) => s.config);
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
   const [bytes, setBytes] = useState<number | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const applyCardConfig = useCardConfig((s) => s.applyConfig);
+  const applySealConfig = useSealConfig((s) => s.applyConfig);
+
+  const cardPresets = usePresets({ kind: 'card', config: cardConfig, applyConfig: applyCardConfig });
+  const sealPresets = usePresets({ kind: 'seal', config: sealConfig, applyConfig: applySealConfig });
 
   useEffect(() => {
     void readMeta().then((meta) => setLastBackupAt(meta.lastBackupAt));
     void assetBytes().then(setBytes);
   }, []);
 
-  const changeTheme = (next: Theme) => {
-    setTheme(next);
-    applyTheme(next);
+  // Aplicar um preset aqui precisa sobreviver à próxima abertura do estúdio,
+  // que restaura a sessão salva: a sessão é reescrita na hora.
+  const applyPreset = (preset: PresetRecord, kind: 'card' | 'seal') => {
+    const handle = kind === 'card' ? cardPresets : sealPresets;
+    if (!handle.apply(preset)) return;
+    const next = kind === 'card' ? useCardConfig.getState().config : useSealConfig.getState().config;
+    void writeSession(kind, next);
+    forgetSession(kind);
+    toast(`Preset “${preset.name}” aplicado.`);
   };
 
   const doBackup = async () => {
@@ -78,137 +91,150 @@ export function SettingsScreen({ nav }: { nav: ReactNode }) {
     void doRestore(file, replace ? 'replace' : 'merge');
   };
 
-  return (
-    <div className="screen">
-      <AppBar nav={nav} />
+  const backupStale = !lastBackupAt || daysSince(lastBackupAt) >= BACKUP_HINT_DAYS;
 
-      <div className="settings">
-        <h2>Marca</h2>
-        <Field label="Nome da página" htmlFor="set-name">
-          <input
-            id="set-name"
-            type="text"
-            value={brand.name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </Field>
-        <Field label="@ do perfil" htmlFor="set-handle">
-          <input
-            id="set-handle"
-            type="text"
-            value={brand.handle}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            onChange={(e) => setHandle(e.target.value)}
-          />
-        </Field>
-        <div className="brand-row">
-          <img src={srcFor('seal')} alt="Logo atual" className="brand-logo" />
-          <label className="link-btn ink">
-            Trocar logo
+  return (
+    <>
+      <TopBar title="Ajustes" onBack={onBack} />
+
+      <div className="scroll settings">
+        <SectionLabel title="Marca" meta="preenche os dois estúdios" />
+        <div className="group">
+          <Field label="Nome da página" htmlFor="set-name">
             <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void setLogo(file);
-                e.target.value = '';
-              }}
+              className="input"
+              id="set-name"
+              type="text"
+              value={brand.name}
+              onChange={(e) => setName(e.target.value)}
             />
-          </label>
-          {brand.logoAssetId && (
-            <button type="button" className="link-btn" onClick={() => void clearLogo()}>
-              Usar logo padrão
-            </button>
+          </Field>
+          <Field label="@ do perfil" htmlFor="set-handle">
+            <input
+              className="input"
+              id="set-handle"
+              type="text"
+              value={brand.handle}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(e) => setHandle(e.target.value)}
+            />
+          </Field>
+          <div className="row-inline">
+            <span className="field-label">Logo</span>
+            <span className="logo-row">
+              <img src={srcFor('seal')} alt="Logo atual" className="logo-dot" />
+              <label className="mini-btn">
+                Trocar
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void setLogo(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              {brand.logoAssetId && (
+                <button type="button" className="mini-btn" onClick={() => void clearLogo()}>
+                  Padrão
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+
+        <SectionLabel
+          title="Presets"
+          meta={`${cardPresets.presets.length + sealPresets.presets.length} salvos`}
+        />
+        <div className="group">
+          <SectionHead title="Cartão" />
+          {cardPresets.presets.length === 0 ? (
+            <p className="hint">Nenhum preset de cartão. Salve um pelo “⋯” do estúdio.</p>
+          ) : (
+            cardPresets.presets.map((preset) => (
+              <PresetRow
+                key={preset.id}
+                preset={preset}
+                onApply={() => applyPreset(preset, 'card')}
+                onRemove={() => void cardPresets.remove(preset.id)}
+              />
+            ))
+          )}
+          <SectionHead title="Selo" />
+          {sealPresets.presets.length === 0 ? (
+            <p className="hint">Nenhum preset de selo.</p>
+          ) : (
+            sealPresets.presets.map((preset) => (
+              <PresetRow
+                key={preset.id}
+                preset={preset}
+                onApply={() => applyPreset(preset, 'seal')}
+                onRemove={() => void sealPresets.remove(preset.id)}
+              />
+            ))
           )}
         </div>
 
-        <h2>Tema</h2>
-        <TextChoice label="Tema" value={theme} options={THEMES} onChange={changeTheme} />
-
-        <h2>Estúdios</h2>
-        <div className="row">
-          <span className="row-text">
-            Cartão
-            <em>Volta o cartão ao estado inicial</em>
-          </span>
-          <button
-            type="button"
-            className="link-btn ink"
-            onClick={() => {
-              resetCard();
-              void writeSession('card', DEFAULT_CARD);
-              // sem isto, voltar para o estúdio reaplicaria a sessão antiga
-              forgetSession('card');
-              toast('Estúdio do cartão resetado.');
+        <SectionLabel title="Backup" meta="nenhum dado sai do aparelho" />
+        <div className="group">
+          <ActionRow icon="download" label="Exportar backup" onClick={() => void doBackup()} />
+          <ActionRow icon="share" label="Importar backup" onClick={() => fileRef.current?.click()} />
+          <div className="set-row">
+            <span className="sl">Último backup</span>
+            <span className="sv">
+              {lastBackupAt ? new Date(lastBackupAt).toLocaleDateString('pt-BR') : 'nenhum ainda'}
+            </span>
+          </div>
+          <div className="set-row">
+            <span className="sl">Logos e miniaturas</span>
+            <span className="sv">
+              {bytes === null ? 'calculando…' : formatBytes(bytes)}
+            </span>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) pickRestore(file);
+              e.target.value = '';
             }}
-          >
-            Resetar
-          </button>
+          />
         </div>
-        <div className="row">
-          <span className="row-text">
-            Selo
-            <em>Volta o selo ao estado inicial</em>
-          </span>
-          <button
-            type="button"
-            className="link-btn ink"
-            onClick={() => {
-              resetSeal();
-              void writeSession('seal', DEFAULT_SEAL);
-              forgetSession('seal');
-              toast('Estúdio do selo resetado.');
-            }}
-          >
-            Resetar
-          </button>
+        {backupStale && (
+          <Banner>
+            <b>Backup em dia não é o caso.</b> O Safari pode limpar o banco sob pressão de espaço
+            {bytes !== null && bytes > ASSET_WARN_BYTES
+              ? ' — e acima de 80 MB o backup fica pesado.'
+              : ' — vale baixar um novo.'}
+          </Banner>
+        )}
+
+        <SectionLabel title="Sobre" />
+        <div className="group">
+          <div className="set-row">
+            <span className="sl">Versão</span>
+            <span className="sv">1.0.0 · offline</span>
+          </div>
         </div>
 
-        <h2>Backup</h2>
-        <p>
-          O backup leva marca, presets, ideias, logos e miniaturas num único arquivo JSON. Serve
-          para trocar de aparelho ou recuperar depois de limpar o navegador.
-        </p>
-        <p className="presets-note">
-          {lastBackupAt
-            ? `Último backup: ${new Date(lastBackupAt).toLocaleDateString('pt-BR')}.`
-            : 'Nenhum backup ainda.'}
-          {(!lastBackupAt || daysSince(lastBackupAt) >= BACKUP_HINT_DAYS) &&
-            ' O Safari pode limpar o banco sob pressão de espaço — vale baixar um novo.'}
-        </p>
-        <p className="presets-note">
-          {bytes === null ? 'Calculando o espaço guardado…' : `Logos e miniaturas ocupam ${formatBytes(bytes)}.`}
-          {bytes !== null && bytes > ASSET_WARN_BYTES &&
-            ' Acima de 80 MB, o backup fica pesado e demora para abrir.'}
-        </p>
-        <div className="row">
-          <button type="button" className="btn-primary" onClick={() => void doBackup()}>
-            Baixar backup
-          </button>
-          <label className="link-btn ink">
-            Restaurar
-            <input
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) pickRestore(file);
-                e.target.value = '';
-              }}
-            />
-          </label>
+        <SectionLabel title="Instalar no iPhone" />
+        <div className="group">
+          <p className="hint">
+            Safari → Compartilhar → “Adicionar à Tela de Início”. O app abre em tela cheia e
+            funciona offline.
+          </p>
         </div>
 
-        <h2>Instalar no iPhone</h2>
-        <p>
-          Safari → Compartilhar → “Adicionar à Tela de Início”. O app abre em tela cheia e funciona
-          offline.
-        </p>
+        <div className="spacer-lg" />
       </div>
-    </div>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { applyTheme, readTheme } from './theme';
-import './index.css';
-
-applyTheme(readTheme());
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/app.css';
+import '../styles/components.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root não encontrado');

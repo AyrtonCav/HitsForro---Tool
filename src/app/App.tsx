@@ -1,50 +1,21 @@
-import { lazy, Suspense } from 'react';
 import { BrandProvider } from '../features/brand/BrandProvider';
 import { CardStudio } from '../features/card/CardStudio';
 import { SealStudio } from '../features/seal/SealStudio';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
-import { SegmentedControl } from '../ui/SegmentedControl';
 import { Toaster } from '../ui/Toast';
-import { ROUTES, useRoute, type RouteId } from './routes';
-
-/**
- * Laboratório de design da SPEC-02. O `import()` só existe em `dev`: no build
- * de produção o ramo é eliminado e nenhum byte do lab entra no bundle.
- */
-const Lab = import.meta.env.DEV
-  ? lazy(() => import('../lab/Lab').then((m) => ({ default: m.Lab })))
-  : null;
-
-const NAV = ROUTES.filter((r) => r.nav !== false);
+import { NavLinks } from './NavLinks';
+import { useRoute } from './routes';
 
 export function App() {
   const [route, go] = useRoute();
-
-  // o selo é uma grade de duas colunas a partir de 300px (como no original)
-  const width =
-    route === 'lab' ? 'max-w-none' : route === 'selo' ? 'max-w-[980px]' : 'max-w-[560px]';
+  const nav = <NavLinks value={route} onChange={go} />;
 
   return (
     <BrandProvider>
-      <div className={`mx-auto min-h-dvh ${width}`}>
-        {NAV.length > 1 && route !== 'lab' && (
-          <nav className="px-3 pt-2">
-            <SegmentedControl<RouteId>
-              label="Seção"
-              value={route}
-              options={NAV.map((r) => ({ value: r.id, label: r.label }))}
-              onChange={go}
-            />
-          </nav>
-        )}
-        {route === 'cartao' && <CardStudio />}
-        {route === 'selo' && <SealStudio />}
-        {route === 'ajustes' && <SettingsScreen />}
-        {route === 'lab' && Lab && (
-          <Suspense fallback={null}>
-            <Lab />
-          </Suspense>
-        )}
+      <div className="app">
+        {route === 'cartao' && <CardStudio nav={nav} />}
+        {route === 'selo' && <SealStudio nav={nav} />}
+        {route === 'ajustes' && <SettingsScreen nav={nav} />}
       </div>
       <Toaster />
     </BrandProvider>

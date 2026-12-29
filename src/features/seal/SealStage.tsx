@@ -7,10 +7,6 @@ interface Props {
   logo: HTMLImageElement | null;
 }
 
-const STAGE_BG: Record<string, string> = {
-  demo: 'linear-gradient(180deg,#d9d9ea 0,#d9d9ea 22%,#0a0a30 22%,#101a66 60%,#050520 100%)',
-};
-
 /**
  * Palco 9:16 com a pílula na escala real de um vídeo de 1080 de largura.
  *
@@ -41,6 +37,7 @@ export function SealStage({ cfg, logo }: Props) {
       canvas.style.height = `${(cssW * z.h) / z.w}px`;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, res.width, res.height);
       ctx.drawImage(res.canvas, 0, 0);
     };
@@ -88,25 +85,19 @@ export function SealStage({ cfg, logo }: Props) {
   }, [setPos]);
 
   return (
-    <div
-      ref={stageRef}
-      className={`relative mx-auto aspect-[9/16] w-full max-w-[340px] touch-none overflow-hidden rounded-xl border border-[var(--line)] ${
-        bg === 'xad' ? 'checker' : ''
-      }`}
-      style={
-        bg === 'demo'
-          ? { background: STAGE_BG.demo }
-          : bg === 'img' && bgUrl
-            ? { background: `url(${bgUrl}) center/cover` }
-            : undefined
-      }
-    >
-      <canvas
-        ref={canvasRef}
-        className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none"
-        style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-        aria-label="Selo posicionado sobre o vídeo"
-      />
+    <div className="stage-holder">
+      <div
+        ref={stageRef}
+        className={`stage${bg === 'xad' ? ' checker' : ''}${bg === 'demo' ? ' stage-demo' : ''}`}
+        style={bg === 'img' && bgUrl ? { background: `url(${bgUrl}) center/cover` } : undefined}
+      >
+        <canvas
+          ref={canvasRef}
+          style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+          role="img"
+          aria-label="Selo posicionado sobre o vídeo"
+        />
+      </div>
     </div>
   );
 }

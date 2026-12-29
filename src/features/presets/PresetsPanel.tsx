@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PresetRecord } from '../../storage/migrate';
-import { Button } from '../../ui/Button';
+import { Field } from '../../ui/Field';
 import { toast } from '../../ui/Toast';
 
 interface Props {
@@ -27,47 +27,42 @@ export function PresetsPanel({ presets, dirty, onSave, onApply, onRemove }: Prop
 
   return (
     <div>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={name}
-          placeholder="Nome do preset"
-          onChange={(e) => setName(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-[var(--ink)] outline-none focus-visible:border-[var(--acc)]"
-        />
-        <Button variant="primary" onClick={save} className="px-3.5">
-          Salvar como preset
-        </Button>
+      <div className="presets-new">
+        <Field label="Nome do preset" htmlFor="preset-name">
+          <input
+            id="preset-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        <button type="button" className="link-btn ink" onClick={() => void save()}>
+          Salvar
+        </button>
       </div>
 
-      <p className="mt-1.5 text-xs text-[var(--mut)]">
+      <p className="presets-note">
         {dirty
           ? 'A configuração atual não está em nenhum preset.'
           : 'A configuração atual está salva em um preset.'}
       </p>
 
       {presets.length === 0 ? (
-        <p className="mt-3 text-sm text-[var(--mut)]">Nenhum preset ainda.</p>
+        <p className="presets-note">Nenhum preset ainda.</p>
       ) : (
-        <ul className="mt-3 divide-y divide-[var(--line)]">
+        <ul className="presets-list">
           {presets.map((p) => (
-            <li key={p.id} className="flex items-center gap-2 py-2">
-              <div className="min-w-0 flex-1">
-                <div className="truncate font-semibold">{p.name}</div>
-                <div className="text-xs text-[var(--mut)]">
-                  {new Date(p.createdAt).toLocaleDateString('pt-BR')}
-                </div>
-              </div>
-              <Button variant="secondary" onClick={() => onApply(p)} className="px-3 py-1.5 text-sm">
+            <li key={p.id} className="presets-item">
+              <span className="presets-name">
+                {p.name}
+                <em>{new Date(p.createdAt).toLocaleDateString('pt-BR')}</em>
+              </span>
+              <button type="button" className="link-btn ink" onClick={() => onApply(p)}>
                 Aplicar
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => void onRemove(p.id)}
-                className="px-2 py-1.5 text-sm"
-              >
+              </button>
+              <button type="button" className="link-btn" onClick={() => void onRemove(p.id)}>
                 Excluir
-              </Button>
+              </button>
             </li>
           ))}
         </ul>

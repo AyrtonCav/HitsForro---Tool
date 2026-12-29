@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
 
-/** Textarea que cresce com o conteúdo — evita caixa de rolagem dentro da tela. */
+/** Textarea que cresce com o conteúdo — sem caixa de rolagem dentro da gaveta. */
 export function AutoTextarea({ value, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
 

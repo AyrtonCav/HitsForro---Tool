@@ -30,13 +30,13 @@ function diffCount(actual: Buffer, expectedFile: string): number {
 
 test('cartão: exportar pela UI reproduz o golden pixel a pixel', async ({ page }) => {
   await page.goto('/cartao');
-  await page.waitForSelector('header canvas');
+  await page.waitForSelector('canvas[aria-label="Prévia do cartão"]');
 
   // nome vem da marca global; o golden foi gerado com o nome em caixa alta
   await page.getByLabel('Nome da página').fill('HITS FORRÓ');
   await page.locator('textarea').fill('Bora pro forró! 🔥');
   // trocar de versão reaplica o DEF da versão, como no original
-  await page.getByRole('button', { name: 'Versão 01' }).click();
+  await page.getByRole('button', { name: 'Versão 1' }).click();
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Salvar PNG' }).click();
@@ -53,7 +53,7 @@ test('selo: exportar pela UI reproduz o golden pixel a pixel', async ({ page }) 
   await page.getByLabel('Nome da página').fill('HitsForró');
 
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Baixar PNG transparente' }).click();
+  await page.getByRole('button', { name: 'Salvar PNG' }).click();
   const dl = await download;
 
   expect(dl.suggestedFilename()).toMatch(/^selo-hitsforr-\d+px\.png$/);

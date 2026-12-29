@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 export interface ExportedPng {
   url: string;
   filename: string;
@@ -6,21 +8,42 @@ export interface ExportedPng {
 }
 
 /**
- * O último PNG gerado, sempre visível abaixo dos controles. É a rede de
- * segurança do iOS: se o download ou o compartilhamento não abrirem, a imagem
- * está ali para segurar e salvar em Fotos.
+ * O último PNG gerado, numa faixa acima da ação. Tocar abre a imagem inteira
+ * sobre o xadrez — é a rede de segurança do iOS: se o download ou o
+ * compartilhamento não abrirem, dá para segurar e salvar em Fotos.
  */
 export function PngResult({ result }: { result: ExportedPng | null }) {
+  const [open, setOpen] = useState(false);
   if (!result) return null;
+
   return (
-    <section className="mb-3 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-3.5">
-      <div className="checker rounded-xl p-2">
-        <img src={result.url} alt={result.filename} className="block h-auto w-full" />
-      </div>
-      <p className="mt-2 text-[13px] text-[var(--mut)]">
-        {result.filename} · {result.width} × {result.height} px. Se o download não abriu, segure a
-        imagem acima e toque em “Salvar em Fotos”.
-      </p>
-    </section>
+    <>
+      <button type="button" className="result-strip" onClick={() => setOpen(true)}>
+        <span className="result-thumb">
+          <img src={result.url} alt="" />
+        </span>
+        <span className="result-text">
+          {result.filename}
+          <em>
+            {result.width} × {result.height} px · toque para ver inteiro
+          </em>
+        </span>
+      </button>
+
+      {open && (
+        <div className="result-overlay" role="dialog" aria-modal="true" aria-label={result.filename}>
+          <div className="result-overlay-bar">
+            <span>{result.filename}</span>
+            <button type="button" className="link-btn ink" onClick={() => setOpen(false)}>
+              Fechar
+            </button>
+          </div>
+          <div className="checker result-overlay-img">
+            <img src={result.url} alt={result.filename} />
+          </div>
+          <p className="result-hint">Segure a imagem e toque em “Salvar em Fotos”.</p>
+        </div>
+      )}
+    </>
   );
 }

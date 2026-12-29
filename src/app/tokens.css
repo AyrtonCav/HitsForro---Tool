@@ -1,26 +1,30 @@
 /*
- * Fundação de estilo da casca — SPEC-02, passo 1.
+ * Prancheta — tokens da casca. Este é o único arquivo com valores visuais
+ * literais; os componentes leem por `var(--…)`.
  *
- * Este é o único arquivo com valores visuais literais. Os componentes leem os
- * tokens por `var(--…)`; trocar a linguagem visual é trocar valores aqui, não
- * caçar hexadecimal em componente.
+ * A cor de acento é a única cor saturada da interface e vem do próprio PNG: o
+ * azul do selo de verificado do Instagram. Nada mais na tela é colorido.
  *
- * Neste passo os valores são exatamente os que já existiam: criar o arquivo não
- * muda um pixel da tela. O motor do PNG não lê nada daqui.
+ * O motor do PNG não lê nada daqui.
  */
 :root {
   color-scheme: light dark;
 
-  /* cor — papéis, não nomes de cor */
-  --bg: #f2f3f7;
-  --panel: #ffffff;
-  --ink: #0b1020;
-  --mut: #5b6478;
-  --line: #d9dde7;
-  --acc: #1d4ed8;
-  --accink: #ffffff;
-  --c1: #e6e9f0;
-  --c2: #d3d8e4;
+  /* superfícies: o palco é sempre mais escuro que a gaveta, para o cartão
+     branco se destacar nos dois modos */
+  --bg: #ececed;
+  --surf: #fbfbfc;
+  --ink: #0f0f13;
+  --mut: #6b6b74;
+  --hair: #e4e4e9;
+  --hair2: #d1d1d9;
+  --track: #ccccd4;
+  --guide: #8e8e9a;
+  --c1: #e9e9ec;
+  --c2: #dedee2;
+  --acc: #0095f6;
+  --accink: #04131c;
+  --demo-bg: linear-gradient(180deg, #d9d9ea 0, #d9d9ea 22%, #0a0a30 22%, #101a66 60%, #050520 100%);
 
   /* espaço */
   --sp-1: 4px;
@@ -29,20 +33,15 @@
   --sp-4: 16px;
   --sp-5: 24px;
 
-  /* raio */
-  --r-1: 10px;
-  --r-2: 12px;
-  --r-3: 16px;
-
   /* tipo — fonte do sistema por decisão do projeto (ARQUITETURA.md §2) */
   --font:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', Arial,
     sans-serif;
-  --t-xs: 12px;
-  --t-sm: 13px;
-  --t-md: 15px;
-  --t-lg: 17px;
-  --t-xl: 22px;
+  --t-xs: 11px;
+  --t-sm: 12px;
+  --t-md: 13px;
+  --t-lg: 15px;
+  --t-xl: 17px;
 
   /* toque e movimento */
   --tap: 44px;
@@ -54,34 +53,34 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
-
-  box-sizing: border-box;
-  padding-top: var(--safe-t);
-  padding-bottom: var(--safe-b);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #0b1020;
-    --panel: #141b30;
-    --ink: #eef1fa;
-    --mut: #9aa4bd;
-    --line: #2a3350;
-    --acc: #3b6df0;
-    --c1: #2a3350;
-    --c2: #222a44;
+    --bg: #08080a;
+    --surf: #131318;
+    --ink: #ededf0;
+    --mut: #8b8b96;
+    --hair: #242430;
+    --hair2: #33333e;
+    --track: #33333e;
+    --guide: #4a4a56;
+    --c1: #1c1c22;
+    --c2: #15151a;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b1020;
-  --panel: #141b30;
-  --ink: #eef1fa;
-  --mut: #9aa4bd;
-  --line: #2a3350;
-  --acc: #3b6df0;
-  --c1: #2a3350;
-  --c2: #222a44;
+  --bg: #08080a;
+  --surf: #131318;
+  --ink: #ededf0;
+  --mut: #8b8b96;
+  --hair: #242430;
+  --hair2: #33333e;
+  --track: #33333e;
+  --guide: #4a4a56;
+  --c1: #1c1c22;
+  --c2: #15151a;
 }
 
 /* Nada de transição para quem pediu menos movimento no sistema. */

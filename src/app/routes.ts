@@ -1,29 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RouteId = 'cartao' | 'selo' | 'ajustes' | 'lab';
+export type RouteId = 'cartao' | 'selo' | 'ajustes';
 
 interface Route {
   id: RouteId;
   path: string;
   label: string;
-  /** Fora da navegação (rota de trabalho). */
-  nav?: boolean;
 }
 
-const BASE: Route[] = [
+export const ROUTES: readonly Route[] = [
   { id: 'cartao', path: '/cartao', label: 'Cartão' },
   { id: 'selo', path: '/selo', label: 'Selo' },
   { id: 'ajustes', path: '/ajustes', label: 'Ajustes' },
 ];
-
-/**
- * `/lab` é a comparação de direções da SPEC-02: existe no `dev` e não entra no
- * build de produção. Fora do `dev` o caminho cai no cartão, como qualquer rota
- * desconhecida.
- */
-export const ROUTES: readonly Route[] = import.meta.env.DEV
-  ? [...BASE, { id: 'lab', path: '/lab', label: 'Lab', nav: false }]
-  : BASE;
 
 function fromPath(pathname: string): RouteId {
   const hit = ROUTES.find((r) => pathname.startsWith(r.path));

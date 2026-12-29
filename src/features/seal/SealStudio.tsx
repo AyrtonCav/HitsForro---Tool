@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import type { SealQuality, SealTheme } from '../../engine/seal/config';
 import { measureSealExport, renderSeal, sealFileName, toBlob } from '../../engine/render';
 import { migrateSealConfig } from '../../storage/migrate';
 import { useStudioSession } from '../../storage/session';
@@ -7,19 +8,58 @@ import { savePng } from '../export/savePng';
 import { PngResult, type ExportedPng } from '../export/PngResult';
 import { PresetsPanel } from '../presets/PresetsPanel';
 import { usePresets } from '../presets/usePresets';
-import { Panel } from '../../ui/Panel';
+import { AppBar } from '../../ui/AppBar';
+import { Field } from '../../ui/Field';
+import { Slider } from '../../ui/Slider';
+import { Switch } from '../../ui/Switch';
+import { Tabs } from '../../ui/Tabs';
+import { TextChoice } from '../../ui/TextChoice';
 import { toast } from '../../ui/Toast';
-import { SealForm } from './SealForm';
+import { Screen } from '../../app/Screen';
 import { SealPreview } from './SealPreview';
 import { SealStage } from './SealStage';
 import { useSealConfig } from './useSealConfig';
-import { useSealPreview, type StageBg } from './useSealPreview';
+import { useSealPreview, type PreviewMode, type StageBg } from './useSealPreview';
 
-export function SealStudio() {
+type SealTab = 'marca' | 'estilo' | 'medida' | 'presets';
+
+const TABS: readonly { id: SealTab; label: string }[] = [
+  { id: 'marca', label: 'Marca' },
+  { id: 'estilo', label: 'Estilo' },
+  { id: 'medida', label: 'Medida' },
+  { id: 'presets', label: 'Presets' },
+];
+
+const MODES: readonly { value: PreviewMode; label: string }[] = [
+  { value: 'pilula', label: 'Pílula' },
+  { value: 'video', label: 'Vídeo' },
+];
+
+const THEMES: { value: SealTheme; label: string }[] = [
+  { value: 'claro', label: 'Claro (como a referência)' },
+  { value: 'escuro', label: 'Escuro' },
+  { value: 'azul', label: 'Azul da marca' },
+];
+
+const BGS: { value: StageBg; label: string }[] = [
+  { value: 'demo', label: 'Exemplo' },
+  { value: 'xad', label: 'Xadrez' },
+  { value: 'img', label: 'Meu frame' },
+];
+
+const QUALITIES = [
+  { value: '1', label: '1×', ariaLabel: '1× exata, tamanho do vídeo' },
+  { value: '2', label: '2×', ariaLabel: '2× alta' },
+  { value: '4', label: '4×', ariaLabel: '4× máxima' },
+];
+
+export function SealStudio({ nav }: { nav: ReactNode }) {
   const { config, patch, applyConfig } = useSealConfig();
-  const { brand, imageFor, srcFor } = useBrand();
-  const { bg, bgUrl, setBg, setBgUrl } = useSealPreview();
+  const { brand, srcFor, imageFor, setName, setHandle, setLogo, clearLogo } = useBrand();
+  const { bg, bgUrl, mode, setBg, setBgUrl, setMode } = useSealPreview();
+  const [tab, setTab] = useState<SealTab>('marca');
   const [result, setResult] = useState<ExportedPng | null>(null);
+  const bgFile = useRef<HTMLInputElement | null>(null);
 
   useStudioSession({
     studio: 'seal',
@@ -49,94 +89,209 @@ export function SealStudio() {
       return { url: URL.createObjectURL(blob), filename, width: res.width, height: res.height };
     });
     if (outcome === 'cancelled') toast('Compartilhamento cancelado.');
-    else if (outcome === 'fallback') toast('Segure a imagem abaixo e toque em “Salvar em Fotos”.');
-    else toast(`PNG pronto: ${filename} (${res.width} × ${res.height} px).`);
+    else if (outcome === 'fallback') toast('Segure a imagem da faixa e toque em “Salvar em Fotos”.');
   };
 
-  return (
-    <main className="px-3 pb-8 pt-3">
-      <h1 className="mb-0.5 flex items-center gap-2.5 text-[22px] font-bold">
-        <img src={srcFor('seal')} alt="" className="size-[34px] rounded-full" />
-        Gerador de selo de perfil
-      </h1>
-      <p className="mb-4 text-sm text-[var(--mut)]">
-        Crie o selo (logo + nome + @ + verificado) para colocar sobre os vídeos da página. Exporta
-        PNG com fundo transparente.
-      </p>
-
-      <div className="grid items-start gap-4 [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
-        <Panel title="Selo" className="mb-0">
-          <SealPreview cfg={cfg} logo={logo} />
-          <SealForm cfg={cfg} patch={patch} />
-          <button
-            type="button"
-            onClick={onExport}
-            className="mt-3.5 w-full rounded-[10px] bg-[var(--acc)] px-3.5 py-3 text-[15px] font-semibold text-[var(--accink)]"
-          >
-            Baixar PNG transparente
+  const stage =
+    mode === 'pilula' ? (
+      <>
+        <SealPreview cfg={cfg} logo={logo} />
+        <p className="readout">
+          <span>
+            {size.w} × {size.h} px
+          </span>
+          <span>{cfg.shadow ? 'margem transparente' : 'sem margem'}</span>
+        </p>
+      </>
+    ) : (
+      <>
+        <SealStage cfg={cfg} logo={logo} />
+        <div className="stage-tools">
+          <TextChoice
+            label="Fundo do palco"
+            value={bg}
+            options={BGS}
+            onChange={(next) => {
+              if (next === 'img' && !bgUrl) {
+                bgFile.current?.click();
+                return;
+              }
+              setBg(next);
+            }}
+          />
+          <button type="button" className="link-btn" onClick={() => bgFile.current?.click()}>
+            Enviar imagem
           </button>
-          <p className="mt-2 text-center text-xs text-[var(--mut)]">
-            {size.w} × {size.h} px · {cfg.width} px no vídeo de 1080
-          </p>
-        </Panel>
+          <input
+            ref={bgFile}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              if (bgUrl) URL.revokeObjectURL(bgUrl);
+              setBgUrl(URL.createObjectURL(file));
+              setBg('img');
+              e.target.value = '';
+            }}
+          />
+        </div>
+        <p className="readout">
+          <span>
+            {size.w} × {size.h} px
+          </span>
+          <span>{cfg.width} px no vídeo</span>
+        </p>
+        <p className="stage-hint">Arraste o selo para posicionar.</p>
+      </>
+    );
 
-        <Panel title="Teste sobre o vídeo" className="mb-0">
-          <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Fundo do palco"
-              value={bg}
-              onChange={(e) => {
-                const next = e.target.value as StageBg;
-                if (next === 'img' && !bgUrl) {
-                  document.getElementById('bg-file')?.click();
-                  return;
-                }
-                setBg(next);
-              }}
-              className="min-w-0 flex-1 rounded-[10px] border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-[16px] text-[var(--ink)]"
-            >
-              <option value="demo">Fundo de exemplo</option>
-              <option value="xad">Transparente (xadrez)</option>
-              <option value="img">Meu print / frame</option>
-            </select>
-            <label className="cursor-pointer rounded-[10px] border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] font-semibold">
-              Enviar imagem
+  return (
+    <Screen
+      bar={<AppBar nav={nav} right={<TextChoice label="Prévia" value={mode} options={MODES} onChange={setMode} />} />}
+      stage={stage}
+      tabs={
+        <Tabs label="Grupo de controles" panelId="seal-panel" value={tab} items={TABS} onChange={setTab} />
+      }
+      panelId="seal-panel"
+      after={<PngResult result={result} />}
+      actions={
+        <>
+          <TextChoice
+            label="Resolução do PNG"
+            value={String(cfg.quality)}
+            options={QUALITIES}
+            onChange={(q) => patch({ quality: Number(q) as SealQuality })}
+          />
+          <button type="button" className="btn-primary" onClick={() => void onExport()}>
+            Salvar PNG
+          </button>
+        </>
+      }
+    >
+      {tab === 'marca' && (
+        <>
+          <Field label="Nome da página" htmlFor="seal-name">
+            <input
+              id="seal-name"
+              type="text"
+              value={brand.name}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+          <Field label="@ do perfil" htmlFor="seal-handle">
+            <input
+              id="seal-handle"
+              type="text"
+              value={brand.handle}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(e) => setHandle(e.target.value)}
+            />
+          </Field>
+          <div className="brand-row">
+            <img src={srcFor('seal')} alt="Logo atual" className="brand-logo" />
+            <label className="link-btn ink">
+              Trocar logo
               <input
-                id="bg-file"
                 type="file"
                 accept="image/*"
                 hidden
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  if (bgUrl) URL.revokeObjectURL(bgUrl);
-                  setBgUrl(URL.createObjectURL(file));
-                  setBg('img');
+                  // o original passa a recortar a logo em círculo ao trocá-la
+                  void setLogo(file).then(() => patch({ clip: true }));
                   e.target.value = '';
                 }}
               />
             </label>
+            {brand.logoAssetId && (
+              <button type="button" className="link-btn" onClick={() => void clearLogo()}>
+                Usar logo padrão
+              </button>
+            )}
           </div>
-          <SealStage cfg={cfg} logo={logo} />
-          <p className="mt-2 text-center text-xs text-[var(--mut)]">
-            Arraste o selo para posicionar. A prévia mostra o tamanho proporcional a um vídeo
-            1080×1920.
-          </p>
-        </Panel>
-      </div>
+        </>
+      )}
 
-      <div className="mt-3">
-        <Panel title="Presets">
-          <PresetsPanel
-            presets={presets.presets}
-            dirty={presets.dirty}
-            onSave={presets.save}
-            onApply={presets.apply}
-            onRemove={presets.remove}
+      {tab === 'estilo' && (
+        <>
+          <div className="section-head">
+            <span>Estilo da pílula</span>
+          </div>
+          {THEMES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              className="pick"
+              aria-pressed={cfg.theme === t.value}
+              onClick={() => patch({ theme: t.value })}
+            >
+              <span>{t.label}</span>
+              <span className="pick-dot" aria-hidden="true" />
+            </button>
+          ))}
+
+          <Slider
+            id="seal-alpha"
+            label="Transparência do fundo do selo"
+            value={Math.round(cfg.alpha * 100)}
+            min={50}
+            max={100}
+            step={1}
+            unit="%"
+            onChange={(v) => patch({ alpha: v / 100 })}
           />
-        </Panel>
-        <PngResult result={result} />
-      </div>
-    </main>
+
+          <div className="section-head" style={{ marginTop: 14 }}>
+            <span>Sobre a pílula</span>
+          </div>
+          <Switch
+            id="seal-ver"
+            label="Selo de verificado"
+            checked={cfg.verified}
+            onChange={(verified) => patch({ verified })}
+          />
+          <Switch
+            id="seal-shd"
+            label="Sombra sutil"
+            checked={cfg.shadow}
+            onChange={(shadow) => patch({ shadow })}
+          />
+        </>
+      )}
+
+      {tab === 'medida' && (
+        <>
+          <Slider
+            id="seal-width"
+            label="Largura do selo (vídeo de 1080 de largura)"
+            value={cfg.width}
+            min={160}
+            max={700}
+            step={1}
+            unit="px"
+            onChange={(width) => patch({ width })}
+          />
+          <p className="presets-note">O PNG sai com {size.w} × {size.h} px.</p>
+        </>
+      )}
+
+      {tab === 'presets' && (
+        <PresetsPanel
+          presets={presets.presets}
+          dirty={presets.dirty}
+          onSave={presets.save}
+          onApply={presets.apply}
+          onRemove={presets.remove}
+        />
+      )}
+    </Screen>
   );
 }

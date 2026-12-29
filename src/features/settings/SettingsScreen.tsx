@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DEFAULT_CARD } from '../../engine/card/config';
 import { DEFAULT_SEAL } from '../../engine/seal/config';
 import { downloadBackup, restoreBackup, type ImportMode } from '../../storage/backup';
@@ -7,47 +7,19 @@ import { forgetSession } from '../../storage/session';
 import { useCardConfig } from '../card/useCardConfig';
 import { useSealConfig } from '../seal/useSealConfig';
 import { useBrand } from '../brand/BrandProvider';
-import { Button } from '../../ui/Button';
-import { Panel } from '../../ui/Panel';
-import { SegmentedControl } from '../../ui/SegmentedControl';
+import { AppBar } from '../../ui/AppBar';
+import { Field } from '../../ui/Field';
+import { TextChoice } from '../../ui/TextChoice';
 import { toast } from '../../ui/Toast';
+import { applyTheme, readTheme, type Theme } from '../../app/theme';
 
-type Theme = 'sistema' | 'claro' | 'escuro';
-
-const THEME_OPTIONS = [
-  { value: 'sistema' as const, label: 'Sistema' },
-  { value: 'claro' as const, label: 'Claro' },
-  { value: 'escuro' as const, label: 'Escuro' },
+const THEMES: readonly { value: Theme; label: string }[] = [
+  { value: 'sistema', label: 'Sistema' },
+  { value: 'claro', label: 'Claro' },
+  { value: 'escuro', label: 'Escuro' },
 ];
 
-const THEME_KEY = 'hits-forro-theme';
-
-export function readTheme(): Theme {
-  try {
-    const v = localStorage.getItem(THEME_KEY);
-    if (v === 'claro' || v === 'escuro') return v;
-  } catch {
-    // localStorage pode falhar em navegação privada — cai no "sistema"
-  }
-  return 'sistema';
-}
-
-export function applyTheme(theme: Theme): void {
-  const root = document.documentElement;
-  if (theme === 'sistema') delete root.dataset.theme;
-  else root.dataset.theme = theme;
-  try {
-    if (theme === 'sistema') localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // sem persistência, mas o tema vale para esta sessão
-  }
-}
-
-const inputClass =
-  'w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5 text-[var(--ink)] outline-none focus-visible:border-[var(--acc)]';
-
-export function SettingsScreen() {
+export function SettingsScreen({ nav }: { nav: ReactNode }) {
   const { brand, srcFor, setName, setHandle, setLogo, clearLogo } = useBrand();
   const resetCard = useCardConfig((s) => s.resetStudio);
   const resetSeal = useSealConfig((s) => s.resetStudio);
@@ -81,32 +53,33 @@ export function SettingsScreen() {
   };
 
   return (
-    <main className="px-3 pb-10 pt-3">
-      <Panel title="Marca">
-        <label className="mb-3 block">
-          <span className="mb-1.5 block text-[13px] text-[var(--mut)]">Nome da página</span>
+    <div className="screen">
+      <AppBar nav={nav} />
+
+      <div className="settings">
+        <h2>Marca</h2>
+        <Field label="Nome da página" htmlFor="set-name">
           <input
+            id="set-name"
             type="text"
             value={brand.name}
             onChange={(e) => setName(e.target.value)}
-            className={inputClass}
           />
-        </label>
-        <label className="mb-3 block">
-          <span className="mb-1.5 block text-[13px] text-[var(--mut)]">@ do perfil</span>
+        </Field>
+        <Field label="@ do perfil" htmlFor="set-handle">
           <input
+            id="set-handle"
             type="text"
             value={brand.handle}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
             onChange={(e) => setHandle(e.target.value)}
-            className={inputClass}
           />
-        </label>
-        <div className="flex items-center gap-3">
-          <img src={srcFor('seal')} alt="Logo atual" className="size-12 rounded-full" />
-          <label className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] font-semibold">
+        </Field>
+        <div className="brand-row">
+          <img src={srcFor('seal')} alt="Logo atual" className="brand-logo" />
+          <label className="link-btn ink">
             Trocar logo
             <input
               type="file"
@@ -120,21 +93,24 @@ export function SettingsScreen() {
             />
           </label>
           {brand.logoAssetId && (
-            <Button variant="ghost" onClick={() => void clearLogo()}>
+            <button type="button" className="link-btn" onClick={() => void clearLogo()}>
               Usar logo padrão
-            </Button>
+            </button>
           )}
         </div>
-      </Panel>
 
-      <Panel title="Tema">
-        <SegmentedControl label="Tema" value={theme} options={THEME_OPTIONS} onChange={changeTheme} />
-      </Panel>
+        <h2>Tema</h2>
+        <TextChoice label="Tema" value={theme} options={THEMES} onChange={changeTheme} />
 
-      <Panel title="Estúdios">
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] py-2 first:border-t-0">
-          <span>Cartão</span>
-          <Button
+        <h2>Estúdios</h2>
+        <div className="row">
+          <span className="row-text">
+            Cartão
+            <em>Volta o cartão ao estado inicial</em>
+          </span>
+          <button
+            type="button"
+            className="link-btn ink"
             onClick={() => {
               resetCard();
               void writeSession('card', DEFAULT_CARD);
@@ -143,12 +119,17 @@ export function SettingsScreen() {
               toast('Estúdio do cartão resetado.');
             }}
           >
-            Resetar estúdio
-          </Button>
+            Resetar
+          </button>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] py-2">
-          <span>Selo</span>
-          <Button
+        <div className="row">
+          <span className="row-text">
+            Selo
+            <em>Volta o selo ao estado inicial</em>
+          </span>
+          <button
+            type="button"
+            className="link-btn ink"
             onClick={() => {
               resetSeal();
               void writeSession('seal', DEFAULT_SEAL);
@@ -156,22 +137,21 @@ export function SettingsScreen() {
               toast('Estúdio do selo resetado.');
             }}
           >
-            Resetar estúdio
-          </Button>
+            Resetar
+          </button>
         </div>
-      </Panel>
 
-      <Panel title="Backup">
-        <p className="mb-3 text-sm text-[var(--mut)]">
-          O backup leva marca, presets e logos num único arquivo JSON. Serve para trocar de
-          aparelho ou recuperar depois de limpar o navegador.
+        <h2>Backup</h2>
+        <p>
+          O backup leva marca, presets e logos num único arquivo JSON. Serve para trocar de aparelho
+          ou recuperar depois de limpar o navegador.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" onClick={() => void doBackup()} className="px-3.5 py-2.5">
+        <div className="row">
+          <button type="button" className="btn-primary" onClick={() => void doBackup()}>
             Baixar backup
-          </Button>
-          <label className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-[15px] font-semibold">
-            Restaurar backup
+          </button>
+          <label className="link-btn ink">
+            Restaurar
             <input
               type="file"
               accept="application/json,.json"
@@ -184,14 +164,13 @@ export function SettingsScreen() {
             />
           </label>
         </div>
-      </Panel>
 
-      <Panel title="Instalar no iPhone">
-        <p className="text-sm text-[var(--mut)]">
-          Safari → Compartilhar → “Adicionar à Tela de Início”. O app abre em tela cheia e
-          funciona offline.
+        <h2>Instalar no iPhone</h2>
+        <p>
+          Safari → Compartilhar → “Adicionar à Tela de Início”. O app abre em tela cheia e funciona
+          offline.
         </p>
-      </Panel>
-    </main>
+      </div>
+    </div>
   );
 }

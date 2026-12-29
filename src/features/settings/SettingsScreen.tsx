@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DEFAULT_CARD } from '../../engine/card/config';
 import { DEFAULT_SEAL } from '../../engine/seal/config';
 import { downloadBackup, restoreBackup, type ImportMode } from '../../storage/backup';
-import { writeSession } from '../../storage/db';
+import { assetBytes, readMeta, writeLastBackupAt, writeSession } from '../../storage/db';
 import { forgetSession } from '../../storage/session';
 import { useCardConfig } from '../card/useCardConfig';
 import { useSealConfig } from '../seal/useSealConfig';
@@ -12,6 +12,19 @@ import { Field } from '../../ui/Field';
 import { TextChoice } from '../../ui/TextChoice';
 import { toast } from '../../ui/Toast';
 import { applyTheme, readTheme, type Theme } from '../../app/theme';
+
+const BACKUP_HINT_DAYS = 14;
+const ASSET_WARN_BYTES = 80 * 1024 * 1024;
+
+function daysSince(iso: string): number {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+}
+
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+}
 
 const THEMES: readonly { value: Theme; label: string }[] = [
   { value: 'sistema', label: 'Sistema' },
@@ -24,6 +37,13 @@ export function SettingsScreen({ nav }: { nav: ReactNode }) {
   const resetCard = useCardConfig((s) => s.resetStudio);
   const resetSeal = useSealConfig((s) => s.resetStudio);
   const [theme, setTheme] = useState<Theme>(readTheme);
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
+  const [bytes, setBytes] = useState<number | null>(null);
+
+  useEffect(() => {
+    void readMeta().then((meta) => setLastBackupAt(meta.lastBackupAt));
+    void assetBytes().then(setBytes);
+  }, []);
 
   const changeTheme = (next: Theme) => {
     setTheme(next);
@@ -32,13 +52,19 @@ export function SettingsScreen({ nav }: { nav: ReactNode }) {
 
   const doBackup = async () => {
     const filename = await downloadBackup();
+    const now = new Date().toISOString();
+    await writeLastBackupAt(now);
+    setLastBackupAt(now);
+    setBytes(await assetBytes());
     toast(`Backup gerado: ${filename}`);
   };
 
   const doRestore = async (file: File, mode: ImportMode) => {
     try {
-      const { presets } = await restoreBackup(file, mode);
-      toast(`Backup restaurado (${presets} preset${presets === 1 ? '' : 's'}). Recarregando…`);
+      const { presets, ideas } = await restoreBackup(file, mode);
+      toast(
+        `Backup restaurado (${presets} preset${presets === 1 ? '' : 's'}, ${ideas} ideia${ideas === 1 ? '' : 's'}). Recarregando…`,
+      );
       setTimeout(() => location.reload(), 900);
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Não foi possível restaurar o backup.');
@@ -143,8 +169,20 @@ export function SettingsScreen({ nav }: { nav: ReactNode }) {
 
         <h2>Backup</h2>
         <p>
-          O backup leva marca, presets e logos num único arquivo JSON. Serve para trocar de aparelho
-          ou recuperar depois de limpar o navegador.
+          O backup leva marca, presets, ideias, logos e miniaturas num único arquivo JSON. Serve
+          para trocar de aparelho ou recuperar depois de limpar o navegador.
+        </p>
+        <p className="presets-note">
+          {lastBackupAt
+            ? `Último backup: ${new Date(lastBackupAt).toLocaleDateString('pt-BR')}.`
+            : 'Nenhum backup ainda.'}
+          {(!lastBackupAt || daysSince(lastBackupAt) >= BACKUP_HINT_DAYS) &&
+            ' O Safari pode limpar o banco sob pressão de espaço — vale baixar um novo.'}
+        </p>
+        <p className="presets-note">
+          {bytes === null ? 'Calculando o espaço guardado…' : `Logos e miniaturas ocupam ${formatBytes(bytes)}.`}
+          {bytes !== null && bytes > ASSET_WARN_BYTES &&
+            ' Acima de 80 MB, o backup fica pesado e demora para abrir.'}
         </p>
         <div className="row">
           <button type="button" className="btn-primary" onClick={() => void doBackup()}>

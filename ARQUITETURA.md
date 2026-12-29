@@ -316,7 +316,14 @@ Regras:
 ### Fase 1 — Unificação (SPEC-01)
 Dois estúdios no mesmo app, marca global, presets, restaurar sessão, PWA, export idêntico.
 
-### Fase 2 — Calendário editorial (SPEC-02)
+### Fase 2 — Biblioteca de ideias (SPEC-03)
+
+O calendário editorial foi descartado: não há data de postagem. O que existe é um
+acervo de ideias que podem ir ao ar mais de uma vez, com legenda base, link,
+miniatura e histórico de usos (`uses` dentro da própria ideia). Ver
+`SPEC-03-biblioteca-de-ideias.md`.
+
+~~Calendário editorial~~ — mantido abaixo só como registro da decisão anterior:
 Calendário mensal com entradas de postagem. Modelo previsto:
 
 ```ts
@@ -333,8 +340,8 @@ interface CalendarEntry {
 }
 ```
 
-Sem notificações na v1 do calendário (PWA no iOS só notifica instalado na tela
-inicial, iOS 16.4+, e é frágil). Fica como ideia futura.
+Sem notificações na v1 (PWA no iOS só notifica instalado na tela inicial,
+iOS 16.4+, e é frágil). Fica como ideia futura.
 
 ### Fase 3 — só se doer
 Compor card + selo sobre o frame do vídeo exportando 1080×1920 pronto.

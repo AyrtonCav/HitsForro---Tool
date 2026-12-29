@@ -24,6 +24,7 @@
   --c2: #dedee2;
   --acc: #0095f6;
   --accink: #04131c;
+  --danger: #b42318;
   --demo-bg: linear-gradient(180deg, #d9d9ea 0, #d9d9ea 22%, #0a0a30 22%, #101a66 60%, #050520 100%);
 
   /* espaço */
@@ -67,6 +68,7 @@
     --guide: #4a4a56;
     --c1: #1c1c22;
     --c2: #15151a;
+    --danger: #ff8a80;
   }
 }
 
@@ -81,6 +83,7 @@
   --guide: #4a4a56;
   --c1: #1c1c22;
   --c2: #15151a;
+  --danger: #ff8a80;
 }
 
 /* Nada de transição para quem pediu menos movimento no sistema. */

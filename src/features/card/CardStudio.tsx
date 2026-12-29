@@ -31,8 +31,8 @@ const TABS: readonly { id: CardTab; label: string }[] = [
 ];
 
 const VERSIONS = [
-  { value: '1', label: 'Versão 1' },
-  { value: '2', label: 'Versão 2' },
+  { value: '1', label: 'v1', ariaLabel: 'Versão 1' },
+  { value: '2', label: 'v2', ariaLabel: 'Versão 2' },
 ];
 
 const QUALITIES = [

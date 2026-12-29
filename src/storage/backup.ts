@@ -4,8 +4,26 @@
  * Imports sempre passam por `migrate.ts`, então um backup de uma versão antiga
  * continua entrando.
  */
-import { listAssets, listPresets, readBrand, wipeEverything, writeAsset, writeBrand, writePreset } from './db';
-import { migrateBrand, migratePreset, SCHEMA_VERSION, type BrandRecord, type PresetRecord } from './migrate';
+import {
+  listAssets,
+  listIdeas,
+  listPresets,
+  readBrand,
+  wipeEverything,
+  writeAsset,
+  writeBrand,
+  writeIdea,
+  writePreset,
+} from './db';
+import {
+  migrateBrand,
+  migrateIdea,
+  migratePreset,
+  SCHEMA_VERSION,
+  type BrandRecord,
+  type IdeaRecord,
+  type PresetRecord,
+} from './migrate';
 
 export interface BackupFile {
   app: 'hits-forro-studio';
@@ -13,6 +31,8 @@ export interface BackupFile {
   exportedAt: string;
   brand: BrandRecord | null;
   presets: PresetRecord[];
+  ideas: IdeaRecord[];
+  /** Logos e miniaturas, todas em base64. */
   assets: { id: string; name: string; w: number; h: number; dataUrl: string }[];
 }
 
@@ -28,13 +48,19 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 export async function buildBackup(): Promise<BackupFile> {
-  const [brand, presets, assets] = await Promise.all([readBrand(), listPresets(), listAssets()]);
+  const [brand, presets, ideas, assets] = await Promise.all([
+    readBrand(),
+    listPresets(),
+    listIdeas(),
+    listAssets(),
+  ]);
   return {
     app: 'hits-forro-studio',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     brand,
     presets,
+    ideas,
     assets: await Promise.all(
       assets.map(async (a) => ({
         id: a.id,
@@ -85,7 +111,10 @@ function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
-export async function restoreBackup(file: File, mode: ImportMode): Promise<{ presets: number }> {
+export async function restoreBackup(
+  file: File,
+  mode: ImportMode,
+): Promise<{ presets: number; ideas: number }> {
   const parsed = JSON.parse(await file.text()) as Partial<BackupFile>;
   if (parsed.app !== 'hits-forro-studio') {
     throw new Error('Este arquivo não é um backup do Hits Forró Studio.');
@@ -105,6 +134,18 @@ export async function restoreBackup(file: File, mode: ImportMode): Promise<{ pre
     count++;
   }
 
+  const incomingIdeas = (parsed.ideas ?? [])
+    .map(migrateIdea)
+    .filter((i): i is IdeaRecord => i !== null);
+  const existingIdeas =
+    mode === 'merge' ? new Set((await listIdeas()).map((i) => i.id)) : new Set<string>();
+  let ideaCount = 0;
+  for (const idea of incomingIdeas) {
+    if (existingIdeas.has(idea.id)) continue;
+    await writeIdea(idea);
+    ideaCount++;
+  }
+
   for (const asset of parsed.assets ?? []) {
     if (!asset?.dataUrl) continue;
     await writeAsset({
@@ -117,5 +158,5 @@ export async function restoreBackup(file: File, mode: ImportMode): Promise<{ pre
     });
   }
 
-  return { presets: count };
+  return { presets: count, ideas: ideaCount };
 }

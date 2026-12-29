@@ -2,9 +2,9 @@
  * Único ponto de acesso ao IndexedDB. Nenhum componente importa `idb-keyval`.
  * Ver ARQUITETURA.md §7.
  *
- * O banco é aberto aqui, com as quatro stores lógicas criadas no upgrade. É de
+ * O banco é aberto aqui, com as stores lógicas criadas no upgrade. É de
  * propósito: `idb-keyval.createStore` abre o banco com versão 1 e declara uma
- * store só — quatro lojas na mesma base nunca subiriam juntas.
+ * store só — várias lojas na mesma base nunca subiriam juntas.
  *
  * Toda leitura passa por `migrate.ts` antes de virar objeto da aplicação.
  */

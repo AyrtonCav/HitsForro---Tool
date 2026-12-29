@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type RouteId = 'cartao' | 'selo' | 'ajustes';
+export type RouteId = 'cartao' | 'selo' | 'ideias' | 'ajustes';
 
 interface Route {
   id: RouteId;
@@ -11,6 +11,7 @@ interface Route {
 export const ROUTES: readonly Route[] = [
   { id: 'cartao', path: '/cartao', label: 'Cartão' },
   { id: 'selo', path: '/selo', label: 'Selo' },
+  { id: 'ideias', path: '/ideias', label: 'Ideias' },
   { id: 'ajustes', path: '/ajustes', label: 'Ajustes' },
 ];
 

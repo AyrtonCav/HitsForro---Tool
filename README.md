@@ -5,8 +5,9 @@ texto e o selo de perfil. Roda 100% no navegador, sem backend, e instala na tela
 inicial do iPhone.
 
 As decisões do projeto estão em [`ARQUITETURA.md`](./ARQUITETURA.md), a
-especificação da fase 1 em [`SPEC-01-unificacao.md`](./SPEC-01-unificacao.md) e a
-refatoração visual em [`SPEC-02-refatoracao-visual.md`](./SPEC-02-refatoracao-visual.md).
+especificação da fase 1 em [`SPEC-01-unificacao.md`](./SPEC-01-unificacao.md), a
+refatoração visual em [`SPEC-02-refatoracao-visual.md`](./SPEC-02-refatoracao-visual.md) e a
+biblioteca de ideias em [`SPEC-03-biblioteca-de-ideias.md`](./SPEC-03-biblioteca-de-ideias.md).
 As regras de trabalho estão em [`CLAUDE.md`](./CLAUDE.md).
 
 ## Rodar
@@ -42,7 +43,7 @@ golden que passou a divergir.
 
 ```
 src/engine/     motor Canvas puro — congelado, não importa React
-src/features/   estúdios (cartão, selo), marca, presets, ajustes
+src/features/   estúdios (cartão, selo), marca, presets, ideias, ajustes
 src/ui/         AppBar, Tabs, TextChoice, Field, Slider, Switch, Toast
 src/storage/    IndexedDB, migrações, sessão, backup
 src/app/        entrada, rotas e layout

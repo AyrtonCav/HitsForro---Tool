@@ -14,7 +14,8 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: {
-    command: `npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
+    // --bypass-lock: o `npm run dev` pode estar aberto na 5173 sem travar o teste
+    command: `npx vite --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
     url: `http://127.0.0.1:${PORT}/tests/harness/engine.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
